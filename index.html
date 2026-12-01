@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindPath AI — Trợ lý Sơ đồ Tư duy & Lộ trình Ôn thi</title>
+
+  <!-- Google Fonts hỗ trợ đầy đủ tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       HỆ THỐNG DESIGN TOKENS HOÀN THIỆN CHO MẪU 3 (GIẤY ẤM BAN NGÀY & RỪNG ĐÊM DỊU MẮT)
+    ========================================================================= */
+
+    /* MẪU 3 — CHẾ ĐỘ BAN NGÀY: GIẤY ẤM & XANH LÁ RỪNG (Warm Paper & Sage) */
+    [data-theme="paper"] {
+      --bg-page: #f7f3ea;
+      --bg-page-gradient: radial-gradient(rgba(138, 121, 93, 0.14) 1px, transparent 1px),
+                          linear-gradient(180deg, #faf6ee 0%, #f1eadc 100%);
+      --bg-surface: #fffdf9;
+      --bg-surface-alt: #f5efe3;
+      --bg-sidebar: rgba(251, 248, 241, 0.96);
+      --border-color: #e4dac8;
+      --border-strong: #c9bca4;
+      --text-primary: #1c2822;
+      --text-secondary: #485950;
+      --text-muted: #708077;
+      --accent: #226b4f;
+      --accent-hover: #1b563f;
+      --accent-soft: #e3f1ea;
+      --accent-text: #184e39;
+      --secondary: #b8652b;
+      --secondary-soft: #faebd7;
+      --highlight: #c4622d;
+      --success: #226b4f;
+      --success-soft: #e3f1ea;
+      --warning: #b4691e;
+      --warning-soft: #fdf2dc;
+      --danger: #c0392b;
+      --danger-soft: #fbe9e7;
+      --card-shadow: 0 6px 22px -4px rgba(58, 47, 34, 0.08), 0 1px 2px rgba(58, 47, 34, 0.04);
+      --glow-shadow: 0 10px 22px -6px rgba(34, 107, 79, 0.3);
+      --hero-bg: linear-gradient(135deg, #1b4d3e 0%, #226b4f 58%, #3c8c6c 100%);
+      --hero-text: #fffdf9;
+    }
+
+    /* MẪU 3 — CHẾ ĐỘ BAN ĐÊM: RỪNG ĐÊM ẤM ÁP (Warm Night — Hạn chế ánh sáng xanh) */
+    [data-theme="paper-dark"] {
+      --bg-page: #141b17;
+      --bg-page-gradient: radial-gradient(rgba(163, 189, 172, 0.08) 1px, transparent 1px),
+                          linear-gradient(180deg, #141c18 0%, #101613 100%);
+      --bg-surface: #1b2520;
+      --bg-surface-alt: #23302a;
+      --bg-sidebar: rgba(21, 29, 25, 0.95);
+      --border-color: #2f4038;
+      --border-strong: #465e53;
+      --text-primary: #f2ede2;
+      --text-secondary: #c5cfc8;
+      --text-muted: #93a399;
+      --accent: #4aa87c;
+      --accent-hover: #3d926a;
+      --accent-soft: rgba(74, 168, 124, 0.16);
+      --accent-text: #86d8b0;
+      --secondary: #df9057;
+      --secondary-soft: rgba(223, 144, 87, 0.18);
+      --highlight: #df824b;
+      --success: #52c48c;
+      --success-soft: rgba(82, 196, 140, 0.16);
+      --warning: #e9b95a;
+      --warning-soft: rgba(233, 185, 90, 0.16);
+      --danger: #eb7a70;
+      --danger-soft: rgba(235, 122, 112, 0.18);
+      --card-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.38);
+      --glow-shadow: 0 10px 22px -6px rgba(74, 168, 124, 0.32);
+      --hero-bg: linear-gradient(135deg, #1a4736 0%, #24634b 58%, #2f7d60 100%);
+      --hero-text: #f7f4ec;
+    }
+
+    /* Áp dụng token mượt mà */
+    body {
+      background: var(--bg-page);
+      background-image: var(--bg-page-gradient);
+      background-size: 24px 24px, 100% 100%;
+      background-attachment: fixed;
+      color: var(--text-primary);
+      transition: background 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    .surface-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(12px);
+      transition: background 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .surface-alt {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+    }
+
+    .sidebar-panel {
+      background: var(--bg-sidebar);
+      border-color: var(--border-color);
+      backdrop-filter: blur(14px);
+    }
+
+    .text-main { color: var(--text-primary); }
+    .text-sub { color: var(--text-secondary); }
+    .text-dim { color: var(--text-muted); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--glow-shadow);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .hero-banner {
+      background: var(--hero-bg);
+      color: var(--hero-text);
+    }
+
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    /* Animation nhẹ nhàng cho AI & Mindmap */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.3s ease-out forwards;
+    }
+
+    /* Khung mô phỏng chế độ xem điện thoại trên Desktop (tùy chọn cho thuyết trình) */
+    .mobile-preview-shell {
+      max-width: 420px !important;
+      margin: 16px auto 32px auto !important;
+      border-radius: 36px !important;
+      border: 8px solid #1e293b !important;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35) !important;
+      overflow: hidden !important;
+      min-height: 780px;
+      position: relative;
+    }
+
+    /* Đường nối Mindmap mượt */
+    .mindmap-node {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .mindmap-node:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Hỗ trợ In / Lưu PDF sơ đồ tư duy gọn đẹp */
+    @media print {
+      #top-utility-bar, #desktop-sidebar, #mobile-bottom-nav, #toast-container, button {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .surface-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================================
+       THANH TIỆN ÍCH TRÊN CÙNG (MẪU 3 HOÀN THIỆN: BẢO VỆ MẮT + KẾT NỐI AI + KHUNG APP)
+  ========================================================================= -->
+  <div id="top-utility-bar" class="sticky top-0 z-50 border-b backdrop-blur-md" style="background: var(--bg-sidebar); border-color: var(--border-color);">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Nhãn sản phẩm -->
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide"
+              style="background: var(--accent-soft); color: var(--accent-text);">
+          🌿 MindPath AI • Dịu mắt Tập trung
+        </span>
+      </div>
+
+      <!-- Bộ điều khiển Bảo vệ mắt (Ngày / Đêm), Kết nối AI và Khung App -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="setTheme('paper')" id="theme-btn-paper"
+                class="theme-pill px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition cursor-pointer">
+          ☀️ Giấy ấm
+        </button>
+        <button onclick="setTheme('paper-dark')" id="theme-btn-paper-dark"
+                class="theme-pill px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition cursor-pointer">
+          🌙 Đêm dịu mắt
+        </button>
+
+        <!-- Trạng thái & Cài đặt Gemini API khi chạy trên GitHub Pages -->
+        <button onclick="openSettingsModal()" id="btn-ai-status"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer surface-alt text-main hover:opacity-90 flex items-center gap-1.5"
+                title="Cài đặt tên học sinh và khóa Gemini API tùy chọn">
+          <span id="ai-status-dot" class="w-2 h-2 rounded-full" style="background: var(--warning);"></span>
+          <span id="ai-status-label">AI Offline</span>
+        </button>
+
+        <!-- Nút chuyển nhanh Web / App khung điện thoại trên màn hình lớn -->
+        <button onclick="togglePreviewMode()" id="btn-preview-mode"
+                class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer surface-alt text-main hover:opacity-90"
+                title="Chuyển đổi khung trình diễn Web hoặc App điện thoại">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span id="preview-mode-label">Xem khung App</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       KHUNG ỨNG DỤNG CHÍNH (RESPONSIVE WEB & MOBILE APP)
+  ========================================================================= -->
+  <div id="app-shell" class="flex-1 flex flex-col md:flex-row max-w-7xl w-full mx-auto transition-all duration-300">
+
+    <!-- SIDEBAR ĐIỀU HƯỚNG TRÊN DESKTOP / TABLET -->
+    <aside id="desktop-sidebar" class="hidden md:flex md:flex-col w-64 shrink-0 border-r sidebar-panel p-4 justify-between">
+      <div>
+        <!-- Logo thương hiệu -->
+        <div class="flex items-center gap-3 px-2 py-2 mb-6">
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 hero-banner shadow-md">
+            <!-- SVG Mascot AI thân thiện -->
+            <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="6" width="16" height="12" rx="4"/>
+              <circle cx="9.5" cy="11.5" r="1.2" fill="currentColor"/>
+              <circle cx="14.5" cy="11.5" r="1.2" fill="currentColor"/>
+              <path d="M9.5 15c1.2 1 3.8 1 5 0" stroke-linecap="round"/>
+              <path d="M12 6V3M9 3h6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display font-extrabold text-lg leading-tight text-main">MindPath <span style="color: var(--accent);">AI</span></h1>
+            <p class="text-[11px] font-medium text-dim">Trợ lý Ôn thi Thông minh</p>
+          </div>
+        </div>
+
+        <!-- Menu 4 bước học tập mạch lạc -->
+        <nav class="space-y-1.5" aria-label="Điều hướng chính">
+          <button onclick="switchTab('upload')" data-nav="upload"
+                  class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer text-left">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div>
+              <div>1. Nạp tài liệu</div>
+              <div class="text-[11px] font-normal opacity-75">Ảnh vở ghi & Đề cương</div>
+            </div>
+          </button>
+
+          <button onclick="switchTab('mindmap')" data-nav="mindmap"
+                  class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer text-left">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.2 4.2M14.2 14.2l4.2 4.2M18.4 5.6l-4.2 4.2M9.8 14.2l-4.2 4.2"/></svg>
+            <div>
+              <div>2. Sơ đồ tư duy</div>
+              <div class="text-[11px] font-normal opacity-75">Kiến thức trọng tâm</div>
+            </div>
+          </button>
+
+          <button onclick="switchTab('quiz')" data-nav="quiz"
+                  class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer text-left">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <div class="flex-1 flex items-center justify-between">
+              <div>
+                <div>3. Luyện thích ứng</div>
+                <div class="text-[11px] font-normal opacity-75">Tăng độ khó phần yếu</div>
+              </div>
+              <span id="sidebar-weak-badge" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full" style="background: var(--danger-soft); color: var(--danger);">!</span>
+            </div>
+          </button>
+
+          <button onclick="switchTab('schedule')" data-nav="schedule"
+                  class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer text-left">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <div class="flex-1 flex items-center justify-between">
+              <div>
+                <div>4. Lịch ngắt quãng</div>
+                <div class="text-[11px] font-normal opacity-75">Spaced Repetition</div>
+              </div>
+              <span id="sidebar-due-count" class="px-2 py-0.5 text-[10px] font-bold rounded-full badge-accent">3</span>
+            </div>
+          </button>
+        </nav>
+
+        <!-- Thẻ tóm tắt học sinh & tiến độ -->
+        <div class="mt-6 p-3.5 rounded-2xl surface-alt">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-main">Tiến độ ôn thi HK1</span>
+            <span id="overall-mastery-label" class="text-xs font-extrabold" style="color: var(--accent);">68%</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--border-color);">
+            <div id="overall-mastery-bar" class="h-full rounded-full transition-all duration-500" style="width: 68%; background: var(--accent);"></div>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-[11px] text-sub">
+            <span class="flex items-center gap-1">🔥 Chuỗi <strong id="streak-count" class="text-main">7 ngày</strong></span>
+            <span class="flex items-center gap-1">⭐ <strong id="xp-count" class="text-main">420 XP</strong></span>
+          </div>
+        </div>
+
+        <!-- Đồng hồ Pomodoro Tập trung & Bảo vệ mắt (Tối ưu cho Mẫu 3) -->
+        <div class="mt-3 p-3.5 rounded-2xl surface-alt space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-main flex items-center gap-1.5" id="pomo-mode-title">🌿 Tập trung 25p</span>
+            <span id="pomo-status-dot" class="text-[10px] font-semibold px-2 py-0.5 rounded-full badge-accent">Sẵn sàng</span>
+          </div>
+          <!-- Chuyển nhanh Học 25p / Nghỉ mắt 5p -->
+          <div class="grid grid-cols-2 gap-1">
+            <button type="button" onclick="setPomodoroMode('focus')" id="pomo-mode-focus"
+                    class="py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer">
+              Học 25p
+            </button>
+            <button type="button" onclick="setPomodoroMode('rest')" id="pomo-mode-rest"
+                    class="py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer">
+              Nghỉ mắt 5p
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div id="pomo-timer-display" class="font-display font-extrabold text-xl tracking-wider text-main">25:00</div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="togglePomodoro()" id="pomo-toggle-btn"
+                      class="px-3 py-1.5 rounded-xl text-[11px] font-bold btn-primary cursor-pointer">
+                Bắt đầu
+              </button>
+              <button onclick="resetPomodoro()" title="Đặt lại đồng hồ"
+                      class="p-1.5 rounded-xl text-xs font-bold surface-card text-sub hover:text-main cursor-pointer">
+                ↺
+              </button>
+            </div>
+          </div>
+          <p class="text-[10px] text-dim leading-snug">Quy tắc 25–5: Nghỉ mắt 5 phút sau mỗi phiên để bảo vệ thị lực.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-1 flex flex-col min-w-0 pb-24 md:pb-8">
+      <!-- Header nhỏ trong App -->
+      <header class="px-4 sm:px-6 pt-4 pb-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 md:hidden min-w-0">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 hero-banner shadow">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="4"/><circle cx="9.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="11.5" r="1.2" fill="currentColor"/><path d="M12 6V3"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-extrabold text-base leading-tight text-main">MindPath <span style="color: var(--accent);">AI</span></div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <select id="mobile-grade-select" onchange="selectGrade(Number(this.value))"
+                      aria-label="Chọn lớp học trên điện thoại"
+                      class="text-[11px] font-bold rounded-lg px-1.5 py-0.5 outline-none cursor-pointer badge-accent">
+              </select>
+              <span class="text-[11px] font-medium text-dim truncate" id="mobile-active-subject">Toán học 12</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hiển thị & chuyển nhanh Lớp 1-12 và tất cả các môn theo lớp ngay trên Header -->
+        <div class="hidden md:flex items-center gap-2 min-w-0 flex-wrap">
+          <span class="text-xs font-semibold uppercase tracking-wider text-dim shrink-0">Lớp & Môn:</span>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold surface-card shrink-0">
+            <span>🎓</span>
+            <select id="quick-grade-select" onchange="selectGrade(Number(this.value))"
+                    aria-label="Chọn lớp từ lớp 1 đến lớp 12"
+                    class="bg-transparent outline-none font-bold cursor-pointer text-main">
+            </select>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold badge-accent max-w-md">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent);"></span>
+            <select id="quick-subject-select" onchange="loadPreset(this.value)"
+                    aria-label="Chọn nhanh môn học theo lớp"
+                    class="bg-transparent outline-none font-bold cursor-pointer truncate max-w-[270px]"
+                    style="color: var(--accent-text);">
+            </select>
+          </div>
+          <span id="active-doc-title" class="sr-only">Toán học 12 — Khảo sát Hàm số & Cực trị</span>
+        </div>
+
+        <!-- Hồ sơ học sinh nhanh & Nút Cài đặt -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-card text-sub hover:text-main flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="hidden sm:inline">Cài đặt</span>
+          </button>
+          <button type="button" onclick="openSettingsModal()" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl surface-card cursor-pointer text-left hover:opacity-95">
+            <div id="profile-avatar-initials" class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs text-white" style="background: var(--highlight);">
+              MA
+            </div>
+            <div class="hidden sm:block leading-tight">
+              <div id="profile-student-name" class="text-xs font-bold text-main">Minh Anh</div>
+              <div id="profile-grade-label" class="text-[10px] text-dim">Lớp 12 • THPT</div>
+            </div>
+          </button>
+        </div>
+      </header>
+
+      <!-- =====================================================================
+           MÀN HÌNH 1: TỔNG QUAN & TẢI LÊN ĐỀ CƯƠNG / ẢNH VỞ GHI
+      ===================================================================== -->
+      <section id="view-upload" class="view-section px-4 sm:px-6 space-y-5 animate-view">
+        <!-- Hero Banner thân thiện -->
+        <div class="hero-banner rounded-3xl p-5 sm:p-7 relative overflow-hidden shadow-lg">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="max-w-xl">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-semibold mb-3">
+                ✨ AI trích xuất trọng tâm trong 5 giây
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+                Chụp vở ghi — Ra ngay Sơ đồ tư duy & Lộ trình ôn thi!
+              </h2>
+              <p class="mt-2 text-sm text-white/90 leading-relaxed">
+                Tải lên đề cương hoặc ảnh ghi chép trên lớp. MindPath AI tự động tóm gọn ý chính, tạo trắc nghiệm thích ứng theo lỗi sai và nhắc ôn đúng thời điểm vàng.
+              </p>
+            </div>
+            <!-- Hình minh họa Robot AI nhỏ gọn -->
+            <div class="hidden sm:flex shrink-0 items-center justify-center w-28 h-28 rounded-3xl bg-white/15 backdrop-blur-md border border-white/25 animate-float">
+              <svg class="w-16 h-16 text-white" viewBox="0 0 64 64" fill="none">
+                <rect x="12" y="18" width="40" height="30" rx="12" fill="white" fill-opacity="0.2" stroke="white" stroke-width="3"/>
+                <circle cx="24" cy="31" r="3.5" fill="white"/>
+                <circle cx="40" cy="31" r="3.5" fill="white"/>
+                <path d="M25 39C28 42 36 42 39 39" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                <path d="M32 18V10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="32" cy="8" r="3.5" fill="#FDE047"/>
+                <path d="M8 29V37M56 29V37" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <!-- Họa tiết nền mờ -->
+          <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        </div>
+
+        <!-- 3 Thẻ chỉ số nhanh -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="surface-card rounded-2xl p-3.5 sm:p-4">
+            <div class="text-[11px] sm:text-xs font-medium text-dim">Kiến thức đã nạp</div>
+            <div class="font-display text-xl sm:text-2xl font-extrabold text-main mt-1" id="stat-topics">4 nhánh</div>
+            <div class="text-[11px] font-semibold mt-0.5" style="color: var(--success);">+100% rõ ý chính</div>
+          </div>
+          <div class="surface-card rounded-2xl p-3.5 sm:p-4">
+            <div class="text-[11px] sm:text-xs font-medium text-dim">Cần ôn hôm nay</div>
+            <div class="font-display text-xl sm:text-2xl font-extrabold text-main mt-1" id="stat-due">3 mục</div>
+            <div class="text-[11px] font-semibold mt-0.5" style="color: var(--warning);">Chu kỳ Spaced Rep</div>
+          </div>
+          <div class="surface-card rounded-2xl p-3.5 sm:p-4">
+            <div class="text-[11px] sm:text-xs font-medium text-dim">Điểm yếu AI phát hiện</div>
+            <div class="font-display text-xl sm:text-2xl font-extrabold text-main mt-1" id="stat-weak">1 phần</div>
+            <div class="text-[11px] font-semibold mt-0.5" style="color: var(--danger);">Đã tăng độ khó ôn</div>
+          </div>
+        </div>
+
+        <!-- Khu vực Tải ảnh / Nhập đề cương -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Cột trái: Tải tệp & Dán văn bản -->
+          <div class="lg:col-span-7 surface-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-base sm:text-lg text-main flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold badge-accent">1</span>
+                Tải lên đề cương hoặc ảnh chụp vở ghi
+              </h3>
+              <span class="text-[11px] font-medium text-dim">Hỗ trợ JPG, PNG, văn bản</span>
+            </div>
+
+            <!-- Vùng kéo thả ảnh -->
+            <label for="file-upload-input" id="dropzone"
+                   class="block border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer transition hover:opacity-95"
+                   style="border-color: var(--border-strong); background: var(--bg-surface-alt);">
+              <input id="file-upload-input" type="file" accept="image/*,.txt" class="hidden" onchange="handleFileSelected(event)" />
+              <div id="upload-placeholder" class="space-y-2">
+                <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center badge-accent">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+                <div class="text-sm font-bold text-main">Chạm để chụp / tải ảnh vở ghi lên</div>
+                <div class="text-xs text-dim">AI nhận diện chữ viết tay & tài liệu in rõ ràng</div>
+              </div>
+              <!-- Xem trước ảnh sau khi tải -->
+              <div id="upload-preview-box" class="hidden flex flex-col sm:flex-row items-center gap-4 text-left">
+                <img id="upload-preview-img" src="" alt="Ảnh vở ghi đã tải" class="w-24 h-24 object-cover rounded-xl border" style="border-color: var(--border-color);" />
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-semibold" style="color: var(--success);">✓ Đã sẵn sàng phân tích AI</div>
+                  <div id="upload-file-name" class="text-sm font-bold text-main truncate mt-0.5">vo_ghi_bai.jpg</div>
+                  <div class="text-xs text-dim mt-1">Bấm nút "Phân tích bằng AI" bên dưới để tạo sơ đồ tư duy & bộ câu hỏi.</div>
+                </div>
+              </div>
+            </label>
+
+            <!-- Ô nhập nhanh nội dung đề cương -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="notes-textarea" class="block text-xs sm:text-sm font-semibold text-sub">
+                  Hoặc dán nhanh nội dung đề cương ôn tập:
+                </label>
+                <button type="button" onclick="toggleNotesExpand()" id="btn-expand-notes"
+                        class="text-[11px] font-bold px-2.5 py-1 rounded-lg surface-alt text-sub hover:text-main transition cursor-pointer">
+                  ⤢ Mở rộng thêm
+                </button>
+              </div>
+              <textarea id="notes-textarea" rows="10"
+                        placeholder="Ví dụ: Chương 1 Sinh học 12 - Cơ chế nhân đôi ADN theo nguyên tắc bổ sung và bán bảo toàn. Phiên mã tổng hợp mARN. Dịch mã tổng hợp chuỗi polipeptit..."
+                        class="w-full min-h-[260px] sm:min-h-[300px] rounded-2xl p-4 sm:p-5 text-sm sm:text-[15px] leading-relaxed outline-none transition resize-y"
+                        style="background: var(--bg-surface-alt); border: 1px solid var(--border-color); color: var(--text-primary);"></textarea>
+            </div>
+
+            <!-- Thanh tiến trình phân tích AI (ẩn mặc định) -->
+            <div id="ai-processing-box" class="hidden rounded-2xl p-4 space-y-2.5" style="background: var(--accent-soft);">
+              <div class="flex items-center justify-between text-xs font-bold" style="color: var(--accent-text);">
+                <span id="ai-step-text" class="flex items-center gap-2">
+                  <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+                  Đang quét nội dung & trích xuất kiến thức trọng tâm...
+                </span>
+                <span id="ai-step-percent">30%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white/40 overflow-hidden">
+                <div id="ai-step-bar" class="h-full rounded-full transition-all duration-300" style="width: 30%; background: var(--accent);"></div>
+              </div>
+            </div>
+
+            <!-- Nút hành động chính -->
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="analyzeWithAI()" id="btn-analyze"
+                      class="btn-primary flex-1 sm:flex-none px-6 py-3.5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                Phân tích bằng AI ngay
+              </button>
+              <button onclick="switchTab('mindmap')"
+                      class="px-5 py-3.5 rounded-2xl text-sm font-semibold surface-alt text-main hover:opacity-90 transition cursor-pointer">
+                Xem Sơ đồ tư duy →
+              </button>
+            </div>
+          </div>
+
+          <!-- Cột phải: Bộ chọn Lớp 1–12 & Thư viện đầy đủ các môn theo từng lớp -->
+          <div class="lg:col-span-5 surface-card rounded-3xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="library-heading" class="font-display font-bold text-base sm:text-lg text-main">
+                  Thư viện Lớp 12 (11 môn)
+                </h3>
+                <span id="library-level-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-accent">THPT • GDPT 2018</span>
+              </div>
+
+              <!-- Khu vực chọn Cấp học & Lớp từ Lớp 1 đến Lớp 12 -->
+              <div class="p-3 rounded-2xl surface-alt space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-main">🎓 Chọn cấp học & lớp (1 – 12):</span>
+                  <span id="selected-grade-pill-info" class="text-[11px] font-semibold text-dim">Đang chọn Lớp 12</span>
+                </div>
+
+                <!-- 3 Cấp học: Tiểu học, THCS, THPT -->
+                <div class="grid grid-cols-3 gap-1.5" id="level-tabs-bar">
+                  <button type="button" onclick="selectLevel('primary')" data-level="primary"
+                          class="level-tab py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer">
+                    Tiểu học (1–5)
+                  </button>
+                  <button type="button" onclick="selectLevel('secondary')" data-level="secondary"
+                          class="level-tab py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer">
+                    THCS (6–9)
+                  </button>
+                  <button type="button" onclick="selectLevel('high')" data-level="high"
+                          class="level-tab py-1.5 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer">
+                    THPT (10–12)
+                  </button>
+                </div>
+
+                <!-- Các nút chọn Lớp cụ thể thuộc cấp đang chọn -->
+                <div id="grade-pills-bar" class="flex flex-wrap gap-1.5">
+                  <!-- Render tự động Lớp 1–5 / 6–9 / 10–12 bằng JS -->
+                </div>
+              </div>
+
+              <p class="text-xs text-dim">
+                Chọn bất kỳ môn học nào bên dưới để AI nạp ngay sơ đồ tư duy, trắc nghiệm thích ứng và lịch ôn ngắt quãng:
+              </p>
+
+              <!-- Bộ lọc nhóm môn tự động thích ứng theo cấp học -->
+              <div class="flex flex-wrap gap-1.5" id="subject-filter-bar">
+                <!-- Render tự động theo cấp học bằng JS -->
+              </div>
+
+              <!-- Danh sách đầy đủ các môn của lớp đang chọn -->
+              <div id="subject-library-list" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                <!-- Render tự động tất cả các môn theo từng lớp bằng JS -->
+              </div>
+            </div>
+
+            <!-- Gợi ý quy trình 3 bước dễ hiểu -->
+            <div class="rounded-2xl p-3.5 surface-alt">
+              <div class="text-xs font-bold text-main mb-2">Quy trình học thông minh với MindPath AI:</div>
+              <div class="grid grid-cols-3 gap-2 text-center text-[11px] text-sub">
+                <div class="p-2 rounded-xl" style="background: var(--bg-surface);">
+                  <div class="font-extrabold text-sm" style="color: var(--accent);">Bước 1</div>
+                  <div>Quét vở ghi</div>
+                </div>
+                <div class="p-2 rounded-xl" style="background: var(--bg-surface);">
+                  <div class="font-extrabold text-sm" style="color: var(--accent);">Bước 2</div>
+                  <div>Hiểu sơ đồ</div>
+                </div>
+                <div class="p-2 rounded-xl" style="background: var(--bg-surface);">
+                  <div class="font-extrabold text-sm" style="color: var(--accent);">Bước 3</div>
+                  <div>Luyện & Nhắc ôn</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MÀN HÌNH 2: SƠ ĐỒ TƯ DUY TƯƠNG TÁC & KIẾN THỨC TRỌNG TÂM
+      ===================================================================== -->
+      <section id="view-mindmap" class="view-section hidden px-4 sm:px-6 space-y-5 animate-view">
+        <!-- Thanh công cụ trên cùng -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-main">Sơ đồ Tư duy Kiến thức</h2>
+            <p class="text-xs sm:text-sm text-sub">Chạm vào từng nhánh để xem kiến thức cốt lõi, mẹo nhớ nhanh và mức độ vững bài.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--danger-soft); color: var(--danger);">● Hay sai (&lt;55%)</span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--warning-soft); color: var(--warning);">● Đang nhớ</span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--success-soft); color: var(--success);">● Vững (&ge;80%)</span>
+          </div>
+        </div>
+
+        <!-- Khung Mindmap + Bảng chi tiết nhánh -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Bản đồ Mindmap trực quan (Tương tác responsive) -->
+          <div class="lg:col-span-8 surface-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+            <!-- Nút điều khiển nhanh -->
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-dim">Bản đồ trực quan AI trích xuất</span>
+              <button onclick="switchTab('quiz')" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+                Luyện trắc nghiệm chủ đề này →
+              </button>
+            </div>
+
+            <!-- Sơ đồ Mindmap sử dụng SVG đường nối động + Thẻ nhánh rõ nét -->
+            <div id="mindmap-stage" class="relative py-4 min-h-[380px] flex flex-col items-center justify-center">
+              <!-- SVG vẽ dây nối giữa tâm và các nhánh -->
+              <svg id="mindmap-lines" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></svg>
+
+              <!-- Bố cục 2 cột nhánh đối xứng quanh nút trung tâm trên màn hình lớn, dọc gọn gàng trên mobile -->
+              <div class="relative z-10 w-full grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                <!-- Nhánh trái (0 & 1) -->
+                <div id="mindmap-left" class="space-y-4"></div>
+
+                <!-- Nút Trung Tâm -->
+                <div class="flex justify-center my-2 sm:my-0">
+                  <div id="mindmap-root"
+                       class="hero-banner px-5 py-5 rounded-3xl text-center shadow-xl max-w-[220px] w-full border-4 border-white/25">
+                    <div class="text-[11px] uppercase tracking-wider font-bold opacity-85" id="mm-subject">SINH HỌC 12</div>
+                    <div class="font-display font-extrabold text-base sm:text-lg mt-1 leading-snug" id="mm-root-title">
+                      Cơ chế Di truyền & Biến dị
+                    </div>
+                    <div class="mt-2 inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold">
+                      4 nhánh trọng tâm
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Nhánh phải (2 & 3) -->
+                <div id="mindmap-right" class="space-y-4"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bảng Chi tiết Nhánh đang chọn -->
+          <div class="lg:col-span-4 surface-card rounded-3xl p-5 flex flex-col justify-between space-y-4">
+            <div id="branch-detail-panel" class="space-y-4">
+              <!-- Nội dung được render bằng JS -->
+            </div>
+
+            <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-color);">
+              <button onclick="startQuizForSelectedBranch()" class="btn-primary w-full py-3 rounded-2xl text-sm font-bold cursor-pointer">
+                🎯 Luyện riêng nhánh này
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="copySummaryText()" class="py-2.5 px-2 rounded-2xl text-xs font-semibold surface-alt text-main hover:opacity-90 cursor-pointer">
+                  📋 Sao chép ý chính
+                </button>
+                <button onclick="printMindmap()" class="py-2.5 px-2 rounded-2xl text-xs font-semibold surface-alt text-main hover:opacity-90 cursor-pointer">
+                  🖨️ In / Lưu PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MÀN HÌNH 3: TRẮC NGHIỆM THÍCH ỨNG (ADAPTIVE QUIZ — TĂNG ĐỘ KHÓ PHẦN SAI)
+      ===================================================================== -->
+      <section id="view-quiz" class="view-section hidden px-4 sm:px-6 space-y-5 animate-view">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-main">Trắc nghiệm Thích ứng AI</h2>
+            <p class="text-xs sm:text-sm text-sub">Làm sai ở đâu, AI tự động tăng độ khó câu củng cố và đẩy phần đó lên lịch ôn ngay hôm nay.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1.5 rounded-full text-xs font-bold surface-card text-main">
+              🔥 Combo: <span id="quiz-combo" style="color: var(--accent);">0</span>
+            </span>
+            <button onclick="resetQuizSession()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold surface-alt text-main hover:opacity-90 cursor-pointer">
+              ↻ Tạo bộ đề mới
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Thẻ câu hỏi chính -->
+          <div class="lg:col-span-8 surface-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="quiz-progress-pill" class="px-3 py-1 rounded-full text-xs font-bold badge-accent">Câu 1 / 4</span>
+                <span id="quiz-branch-tag" class="px-3 py-1 rounded-full text-xs font-semibold surface-alt text-sub">Nhánh trọng tâm</span>
+              </div>
+              <span id="quiz-difficulty-badge" class="px-3 py-1 rounded-full text-xs font-bold"
+                    style="background: var(--success-soft); color: var(--success);">
+                Nhận biết (Cấp 1)
+              </span>
+            </div>
+
+            <!-- Cảnh báo khi AI vừa chèn câu củng cố phần hay sai -->
+            <div id="quiz-adaptive-alert" class="hidden rounded-2xl p-3.5 text-xs font-semibold flex items-center gap-2"
+                 style="background: var(--danger-soft); color: var(--danger);">
+              <span>⚡</span>
+              <span id="quiz-adaptive-alert-text">AI vừa tăng độ khó câu củng cố ở nhánh kiến thức bạn mới làm sai!</span>
+            </div>
+
+            <!-- Nội dung câu hỏi & 4 đáp án -->
+            <div id="quiz-question-container" class="space-y-4"></div>
+
+            <!-- Giải thích chi tiết & phản hồi thích ứng -->
+            <div id="quiz-explanation-box" class="hidden rounded-2xl p-4 surface-alt space-y-2">
+              <div id="quiz-result-heading" class="font-display font-bold text-sm"></div>
+              <p id="quiz-explanation-text" class="text-xs sm:text-sm text-sub leading-relaxed"></p>
+              <div id="quiz-adaptation-note" class="text-xs font-bold pt-1"></div>
+            </div>
+
+            <!-- Nút chuyển câu tiếp theo -->
+            <div class="flex justify-end">
+              <button id="btn-next-question" onclick="nextQuizQuestion()"
+                      class="hidden btn-primary px-6 py-3 rounded-2xl text-sm font-bold cursor-pointer">
+                Câu tiếp theo →
+              </button>
+            </div>
+          </div>
+
+          <!-- Cột phải: Theo dõi độ vững từng nhánh & Nhật ký thích ứng AI -->
+          <div class="lg:col-span-4 space-y-4">
+            <div class="surface-card rounded-3xl p-5 space-y-3.5">
+              <h3 class="font-display font-bold text-sm sm:text-base text-main">📊 Độ vững theo nhánh kiến thức</h3>
+              <div id="quiz-branch-mastery-list" class="space-y-3"></div>
+            </div>
+
+            <div class="surface-card rounded-3xl p-5 space-y-3">
+              <h3 class="font-display font-bold text-sm sm:text-base text-main">🧠 Nhật ký thích ứng AI</h3>
+              <div id="adaptive-log-list" class="space-y-2 text-xs max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MÀN HÌNH 4: LỊCH ÔN TẬP NGẮT QUÃNG (SPACED REPETITION)
+      ===================================================================== -->
+      <section id="view-schedule" class="view-section hidden px-4 sm:px-6 space-y-5 animate-view">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-main">Lộ trình Ôn tập Ngắt quãng</h2>
+            <p class="text-xs sm:text-sm text-sub">Ứng dụng đường cong quên lãng Ebbinghaus — Nhắc ôn đúng thời điểm trước khi bạn kịp quên.</p>
+          </div>
+          <!-- Chọn ngày thi mục tiêu -->
+          <div class="flex items-center gap-2 surface-card px-3.5 py-2 rounded-2xl">
+            <span class="text-xs font-semibold text-dim">Ngày thi mục tiêu:</span>
+            <input type="date" id="exam-date-input" value="2026-12-20" onchange="updateExamCountdown()"
+                   class="text-xs font-bold bg-transparent outline-none text-main cursor-pointer" />
+            <span id="exam-days-left" class="px-2 py-0.5 rounded-full text-[11px] font-bold badge-accent">Còn 20 ngày</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Danh sách thẻ ôn tập hôm nay với đánh giá độ nhớ (Anki / SM-2) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="surface-card rounded-3xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-main">📅 Nhiệm vụ ôn tập thông minh</h3>
+                <span class="text-xs font-semibold text-dim">Chạm mức độ nhớ để AI dời lịch</span>
+              </div>
+              <div id="sr-task-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Lộ trình chu kỳ 1 - 3 - 7 - 14 ngày -->
+            <div class="surface-card rounded-3xl p-5">
+              <h3 class="font-display font-bold text-sm sm:text-base text-main mb-3">🗓️ Nhịp ôn tập tuần tới</h3>
+              <div id="weekly-strip" class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center"></div>
+            </div>
+          </div>
+
+          <!-- Biểu đồ Đường cong Quên lãng Ebbinghaus trực quan -->
+          <div class="lg:col-span-5 surface-card rounded-3xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-main">📈 Đường cong Ghi nhớ Trí nhớ</h3>
+              <p class="text-xs text-dim mt-1">So sánh khả năng nhớ kiến thức khi ôn theo lịch ngắt quãng của MindPath AI so với học dồn một lần.</p>
+
+              <!-- Biểu đồ SVG sắc nét thích ứng mọi kích thước -->
+              <div class="mt-4 p-3 rounded-2xl surface-alt">
+                <svg viewBox="0 0 360 200" class="w-full h-auto" role="img" aria-label="Biểu đồ đường cong quên lãng Ebbinghaus">
+                  <!-- Lưới ngang -->
+                  <line x1="36" y1="25" x2="345" y2="25" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"/>
+                  <line x1="36" y1="80" x2="345" y2="80" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"/>
+                  <line x1="36" y1="135" x2="345" y2="135" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"/>
+                  <line x1="36" y1="170" x2="345" y2="170" stroke="currentColor" stroke-opacity="0.25"/>
+
+                  <!-- Nhãn trục Y -->
+                  <text x="6" y="29" font-size="10" fill="currentColor" opacity="0.6">100%</text>
+                  <text x="12" y="84" font-size="10" fill="currentColor" opacity="0.6">60%</text>
+                  <text x="12" y="139" font-size="10" fill="currentColor" opacity="0.6">25%</text>
+
+                  <!-- Nhãn trục X -->
+                  <text x="36" y="188" font-size="10" fill="currentColor" opacity="0.65">Học</text>
+                  <text x="100" y="188" font-size="10" fill="currentColor" opacity="0.65">Ngày 1</text>
+                  <text x="172" y="188" font-size="10" fill="currentColor" opacity="0.65">Ngày 3</text>
+                  <text x="245" y="188" font-size="10" fill="currentColor" opacity="0.65">Ngày 7</text>
+                  <text x="312" y="188" font-size="10" fill="currentColor" opacity="0.65">Ngày 14</text>
+
+                  <!-- Đường quên thông thường (Màu đỏ đứt nét) -->
+                  <path d="M 40 28 Q 95 128 170 152 T 340 165"
+                        fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.8"/>
+
+                  <!-- Đường Spaced Repetition của MindPath AI (Vòng cung bật lại trí nhớ) -->
+                  <path d="M 40 28 Q 75 72 110 82 L 112 30 Q 145 58 182 66 L 184 28 Q 220 46 258 52 L 260 27 Q 300 36 340 42"
+                        fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                  <!-- Các điểm chạm nhắc ôn -->
+                  <circle cx="112" cy="30" r="4.5" fill="var(--accent)" stroke="#ffffff" stroke-width="1.5"/>
+                  <circle cx="184" cy="28" r="4.5" fill="var(--accent)" stroke="#ffffff" stroke-width="1.5"/>
+                  <circle cx="260" cy="27" r="4.5" fill="var(--accent)" stroke="#ffffff" stroke-width="1.5"/>
+                </svg>
+
+                <!-- Chú thích biểu đồ -->
+                <div class="flex flex-wrap items-center justify-center gap-4 mt-2 text-[11px] font-semibold">
+                  <span class="flex items-center gap-1.5 text-main">
+                    <span class="w-3 h-1 rounded-full inline-block" style="background: var(--accent);"></span>
+                    Ôn ngắt quãng AI (&gt;88% trí nhớ)
+                  </span>
+                  <span class="flex items-center gap-1.5 text-sub">
+                    <span class="w-3 h-0.5 border-t-2 border-dashed border-red-500 inline-block"></span>
+                    Học dồn 1 lần (Quên nhanh)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bảng mẹo cá nhân hóa -->
+            <div class="rounded-2xl p-4 space-y-2" style="background: var(--accent-soft);">
+              <div class="text-xs font-bold" style="color: var(--accent-text);">💡 Gợi ý từ Trợ lý AI:</div>
+              <p class="text-xs leading-relaxed" style="color: var(--accent-text);" id="sr-ai-advice">
+                Phần <strong>Đột biến gen</strong> hiện có độ nhớ thấp nhất. Hãy ôn nhanh 5 phút vào tối nay trước khi ngủ để não bộ chuyển sang trí nhớ dài hạn!
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI ĐÁY CHO ĐIỆN THOẠI (MOBILE BOTTOM NAV) -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t px-2 py-1.5 grid grid-cols-4 gap-1 backdrop-blur-lg"
+         style="background: var(--bg-sidebar); border-color: var(--border-color);">
+      <button onclick="switchTab('upload')" data-nav-mobile="upload" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Nạp bài
+      </button>
+      <button onclick="switchTab('mindmap')" data-nav-mobile="mindmap" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>
+        Sơ đồ
+      </button>
+      <button onclick="switchTab('quiz')" data-nav-mobile="quiz" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Luyện tập
+      </button>
+      <button onclick="switchTab('schedule')" data-nav-mobile="schedule" class="mobile-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Lịch ôn
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================================
+       MODAL CÀI ĐẶT CÁ NHÂN & KẾT NỐI GEMINI AI (CHẠY THỰC TẾ TRÊN GITHUB PAGES)
+  ========================================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-extrabold text-lg text-main">⚙️ Cài đặt & Kết nối AI</h3>
+          <p class="text-xs text-dim">Dữ liệu được lưu tự động ngay trên trình duyệt của bạn.</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full surface-alt flex items-center justify-center text-sub hover:text-main cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm">
+        <!-- Tên học sinh -->
+        <div class="space-y-1.5">
+          <label for="settings-student-name" class="block text-xs font-bold text-main">Họ tên / Biệt danh học sinh</label>
+          <input id="settings-student-name" type="text" maxlength="32" placeholder="Ví dụ: Minh Anh"
+                 class="w-full rounded-2xl px-3.5 py-2.5 text-sm outline-none"
+                 style="background: var(--bg-surface-alt); border: 1px solid var(--border-color); color: var(--text-primary);" />
+        </div>
+
+        <!-- Khóa Gemini API tùy chọn khi deploy trên GitHub Pages -->
+        <div class="p-4 rounded-2xl surface-alt space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="settings-api-key" class="text-xs font-bold text-main">🔑 Google Gemini API Key (Tùy chọn)</label>
+            <span id="modal-api-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-accent">Chế độ Offline</span>
+          </div>
+          <p class="text-[11px] text-sub leading-relaxed">
+            Khi chạy trên GitHub Pages, bạn có thể nhập khóa miễn phí từ <strong>Google AI Studio</strong> để AI đọc ảnh chụp vở ghi thật. Nếu để trống, ứng dụng vẫn hoạt động mượt mà với bộ trích xuất thông minh cục bộ và thư viện Lớp 1–12.
+          </p>
+          <div class="flex gap-2">
+            <input id="settings-api-key" type="password" autocomplete="off" placeholder="AIzaSy... (Chỉ lưu cục bộ trên máy bạn)"
+                   class="flex-1 rounded-xl px-3 py-2 text-xs outline-none"
+                   style="background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-primary);" />
+            <button type="button" onclick="clearApiKey()"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold surface-card text-sub hover:text-main cursor-pointer shrink-0">
+              Xóa khóa
+            </button>
+          </div>
+          <p class="text-[10px] text-dim">🔒 Bảo mật: Không đưa API Key vào mã nguồn GitHub công khai; khóa nhập ở đây chỉ lưu trong <code>localStorage</code> trình duyệt của riêng bạn.</p>
+        </div>
+
+        <!-- Đặt lại tiến độ học tập (Xác nhận 2 bước an toàn, không dùng confirm) -->
+        <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" style="border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold text-main">Đặt lại tiến độ ôn tập</div>
+            <div class="text-[11px] text-dim">Xóa XP, độ vững và đưa dữ liệu về mặc định ban đầu.</div>
+          </div>
+          <button type="button" id="btn-reset-step1" onclick="toggleResetConfirm(true)"
+                  class="px-3 py-2 rounded-xl text-xs font-bold cursor-pointer shrink-0"
+                  style="background: var(--danger-soft); color: var(--danger);">
+            Đặt lại
+          </button>
+          <div id="reset-confirm-box" class="hidden flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="confirmResetProgress()"
+                    class="px-3 py-2 rounded-xl text-xs font-bold text-white cursor-pointer"
+                    style="background: var(--danger);">
+              Xác nhận xóa
+            </button>
+            <button type="button" onclick="toggleResetConfirm(false)"
+                    class="px-2.5 py-2 rounded-xl text-xs font-semibold surface-alt text-main cursor-pointer">
+              Hủy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button onclick="saveSettings()" class="btn-primary flex-1 py-3 rounded-2xl text-sm font-bold cursor-pointer">
+          Lưu cài đặt
+        </button>
+        <button onclick="closeSettingsModal()" class="px-5 py-3 rounded-2xl text-sm font-semibold surface-alt text-main cursor-pointer">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HỘP THÔNG BÁO TOAST (KHÔNG DÙNG ALERT) -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- =========================================================================
+       LOGIC JAVASCRIPT: DỮ LIỆU MẪU, TÍCH HỢP GEMINI AI, MINDMAP & THÍCH ỨNG
+  ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. DỮ LIỆU CHƯƠNG TRÌNH GDPT 2018 ĐẦY ĐỦ LỚP 1 – LỚP 12 & TẤT CẢ CÁC MÔN
+    // -------------------------------------------------------------------------
+    const GRADE_LEVELS = {
+      primary: { label: 'Tiểu học', grades: [1, 2, 3, 4, 5] },
+      secondary: { label: 'THCS', grades: [6, 7, 8, 9] },
+      high: { label: 'THPT', grades: [10, 11, 12] }
+    };
+
+    function getLevelForGrade(grade) {
+      if (grade <= 5) return 'primary';
+      if (grade <= 9) return 'secondary';
+      return 'high';
+    }
+
+    const SUBJECT_META = {
+      math:            { name: 'Toán học', icon: '📐', badge: 'Bắt buộc', category: 'core' },
+      vietnamese:      { name: 'Tiếng Việt', icon: '📖', badge: 'Bắt buộc', category: 'core' },
+      literature:      { name: 'Ngữ văn', icon: '✍️', badge: 'Bắt buộc', category: 'core' },
+      english:         { name: 'Tiếng Anh', icon: '🇬🇧', badge: 'Ngoại ngữ', category: 'core' },
+      nature_social:   { name: 'Tự nhiên & Xã hội', icon: '🌱', badge: 'Khám phá', category: 'natural' },
+      science:         { name: 'Khoa học', icon: '🔬', badge: 'Tự nhiên', category: 'natural' },
+      natural_science: { name: 'Khoa học Tự nhiên', icon: '⚗️', badge: 'Lí-Hóa-Sinh', category: 'natural' },
+      history_geo:     { name: 'Lịch sử & Địa lí', icon: '🗺️', badge: 'Xã hội', category: 'social' },
+      ethics:          { name: 'Đạo đức', icon: '💛', badge: 'Kỹ năng', category: 'social' },
+      civic:           { name: 'Giáo dục Công dân', icon: '⚖️', badge: 'Công dân', category: 'social' },
+      history:         { name: 'Lịch sử', icon: '🏛️', badge: 'Bắt buộc', category: 'core' },
+      physics:         { name: 'Vật lí', icon: '⚡', badge: 'KHTN', category: 'natural' },
+      chemistry:       { name: 'Hóa học', icon: '🧪', badge: 'KHTN', category: 'natural' },
+      biology:         { name: 'Sinh học', icon: '🧬', badge: 'KHTN', category: 'natural' },
+      geography:       { name: 'Địa lí', icon: '🌏', badge: 'KHXH', category: 'social' },
+      economics_law:   { name: 'GDKT & Pháp luật', icon: '🏛️', badge: 'KHXH', category: 'social' },
+      it_tech:         { name: 'Tin học & Công nghệ', icon: '💻', badge: 'Công nghệ', category: 'tech' },
+      it:              { name: 'Tin học', icon: '🤖', badge: 'Tin & AI', category: 'tech' },
+      tech:            { name: 'Công nghệ', icon: '⚙️', badge: 'Kỹ thuật', category: 'tech' }
+    };
+
+    const SUBJECT_ORDER = [
+      'math', 'literature', 'english', 'history',
+      'physics', 'chemistry', 'biology',
+      'geography', 'economics_law', 'it', 'tech'
+    ];
+
+    const GRADE_SUBJECTS = {
+      1:  ['math', 'vietnamese', 'english', 'nature_social', 'ethics'],
+      2:  ['math', 'vietnamese', 'english', 'nature_social', 'ethics'],
+      3:  ['math', 'vietnamese', 'english', 'nature_social', 'ethics', 'it_tech'],
+      4:  ['math', 'vietnamese', 'english', 'science', 'history_geo', 'ethics', 'it_tech'],
+      5:  ['math', 'vietnamese', 'english', 'science', 'history_geo', 'ethics', 'it_tech'],
+      6:  ['math', 'literature', 'english', 'natural_science', 'history_geo', 'civic', 'it', 'tech'],
+      7:  ['math', 'literature', 'english', 'natural_science', 'history_geo', 'civic', 'it', 'tech'],
+      8:  ['math', 'literature', 'english', 'natural_science', 'history_geo', 'civic', 'it', 'tech'],
+      9:  ['math', 'literature', 'english', 'natural_science', 'history_geo', 'civic', 'it', 'tech'],
+      10: ['math', 'literature', 'english', 'history', 'physics', 'chemistry', 'biology', 'geography', 'economics_law', 'it', 'tech'],
+      11: ['math', 'literature', 'english', 'history', 'physics', 'chemistry', 'biology', 'geography', 'economics_law', 'it', 'tech'],
+      12: ['math', 'literature', 'english', 'history', 'physics', 'chemistry', 'biology', 'geography', 'economics_law', 'it', 'tech']
+    };
+
+    // Kho đề cương chuẩn theo từng lớp (1–12) và từng môn học GDPT 2018
+    const GRADE_CURRICULUM_TOPICS = {
+      1: {
+        math: { title: 'Cộng trừ trong phạm vi 100 & Hình học phẳng', branches: ['Đếm và so sánh số đến 100', 'Phép cộng không nhớ phạm vi 100', 'Phép trừ & Giải toán lời văn ngắn', 'Hình vuông, tròn, tam giác, chữ nhật'] },
+        vietnamese: { title: 'Bảng chữ cái, Ghép vần & Tập đọc câu ngắn', branches: ['Âm đầu và nguyên âm chuẩn', 'Dấu thanh và quy tắc đánh vần', 'Đọc hiểu đoạn văn ngắn', 'Tập chép đúng chính tả c/k, g/gh'] },
+        english: { title: 'Làm quen Chào hỏi, Màu sắc & Số đếm 1–10', branches: ['Greetings: Hello, Hi, Goodbye', 'Numbers 1–10 & Đếm đồ vật', 'Colors: Red, Blue, Yellow, Green', 'Classroom Objects cơ bản'] },
+        nature_social: { title: 'Gia đình, Trường học & An toàn xung quanh', branches: ['Các thành viên trong gia đình', 'Trường lớp và nội quy lớp học', 'Cây xanh và con vật quanh em', 'Giữ gìn vệ sinh và an toàn giao thông'] },
+        ethics: { title: 'Lễ phép, Tự giác & Yêu thương gia đình', branches: ['Chào hỏi lễ phép với người lớn', 'Tự giác làm việc vừa sức', 'Thật thà nhận lỗi khi làm sai', 'Chia sẻ và giúp đỡ bạn bè'] }
+      },
+      2: {
+        math: { title: 'Cộng trừ có nhớ phạm vi 100 & Bảng nhân 2, 5', branches: ['Phép cộng có nhớ qua 10', 'Phép trừ có nhớ phạm vi 100', 'Bảng nhân 2, bảng nhân 5 và phép chia', 'Đơn vị đo độ dài cm, dm, m & Xem giờ'] },
+        vietnamese: { title: 'Từ chỉ sự vật, hoạt động & Viết đoạn văn ngắn', branches: ['Từ chỉ sự vật, hoạt động, đặc điểm', 'Kiểu câu Ai là gì, Ai làm gì', 'Dấu chấm, dấu chấm hỏi, dấu chấm than', 'Viết đoạn 4–5 câu tả đồ vật quen thuộc'] },
+        english: { title: 'Gia đình, Đồ chơi & Sinh hoạt hằng ngày', branches: ['Family members & Giới thiệu người thân', 'Toys & Sở thích của em', 'Animals & Bộ phận cơ thể đơn giản', 'Mẫu câu What is this? / It is a...'] },
+        nature_social: { title: 'Cộng đồng địa phương & Cơ thể khỏe mạnh', branches: ['Các thế hệ trong gia đình', 'Nghề nghiệp quanh em và giao thông', 'Hệ cơ xương và cơ quan hô hấp', 'Các mùa trong năm và giữ ấm cơ thể'] },
+        ethics: { title: 'Quý trọng thời gian & Bảo quản đồ dùng', branches: ['Lập thời gian biểu sinh hoạt hằng ngày', 'Nhận lỗi và sửa lỗi chân thành', 'Bảo quản đồ dùng cá nhân và gia đình', 'Tôn trọng sự khác biệt của bạn bè'] }
+      },
+      3: {
+        math: { title: 'Bảng nhân chia 6–9 & Chu vi, Diện tích hình phẳng', branches: ['Bảng nhân chia 6, 7, 8, 9', 'Số đến 100.000 & Tính giá trị biểu thức', 'Giải toán có hai bước tính', 'Chu vi và diện tích hình chữ nhật, hình vuông'] },
+        vietnamese: { title: 'Biện pháp So sánh & Mở rộng vốn từ', branches: ['Biện pháp so sánh hình ảnh sinh động', 'Câu kể, câu hỏi, câu khiến, câu cảm', 'Chính tả phân biệt l/n, s/x, tr/ch', 'Viết đoạn văn nêu tình cảm, cảm xúc'] },
+        english: { title: 'Trường học, Sở thích & Hoạt động hằng ngày', branches: ['School subjects & Đồ dùng học tập', 'Hobbies: What do you like doing?', 'Rooms in the house & Vị trí đồ vật', 'Thì hiện tại tiếp diễn đơn giản'] },
+        nature_social: { title: 'Cơ quan cơ thể, Thực vật & Trái Đất', branches: ['Hệ tiêu hóa, tuần hoàn và thần kinh', 'Các bộ phận của thực vật và động vật', 'Phương hướng Đông, Tây, Nam, Bắc', 'Trái Đất, Mặt Trời và Mặt Trăng'] },
+        ethics: { title: 'Ham học hỏi, Tuân thủ quy tắc & Giữ lời hứa', branches: ['Chủ động tìm tòi, ham học hỏi', 'Tuân thủ quy tắc an toàn nơi công cộng', 'Giữ lời hứa với bạn bè, thầy cô', 'Quan tâm hàng xóm láng giềng'] },
+        it_tech: { title: 'Làm quen Máy tính, Gõ 10 ngón & An toàn đồ điện', branches: ['Các bộ phận chính của máy tính', 'Tư thế ngồi đúng và gõ bàn phím 10 ngón', 'Tìm kiếm thông tin an toàn cho học sinh', 'Sử dụng quạt điện, đèn học an toàn'] }
+      },
+      4: {
+        math: { title: 'Phân số, Số tự nhiên lớn & Trung bình cộng', branches: ['Số có nhiều chữ số và làm tròn số', 'Bốn phép tính với số tự nhiên', 'Khái niệm phân số và quy đồng mẫu số', 'Cộng, trừ, nhân, chia phân số & Trung bình cộng'] },
+        vietnamese: { title: 'Danh từ, Động từ, Tính từ & Biện pháp Nhân hóa', branches: ['Phân biệt Danh từ, Động từ, Tính từ', 'Thành phần chính Chủ ngữ – Vị ngữ', 'Biện pháp nhân hóa làm câu văn sinh động', 'Viết bài văn miêu tả cây cối, con vật'] },
+        english: { title: 'Thời gian biểu, Quốc tịch & Quá khứ đơn cơ bản', branches: ['Daily routines & Hỏi giờ chính xác', 'Countries, Nationalities & Địa điểm', 'Thì quá khứ đơn với was/were và V-ed', 'Hỏi đường và mô tả thời tiết'] },
+        science: { title: 'Nước, Không khí, Ánh sáng & Dinh dưỡng', branches: ['Tính chất của nước và vòng tuần hoàn nước', 'Thành phần không khí và sự cháy', 'Ánh sáng, âm thanh và truyền nhiệt', 'Nhóm chất dinh dưỡng và phòng bệnh béo phì'] },
+        history_geo: { title: 'Thiên nhiên & Lịch sử các vùng miền Việt Nam', branches: ['Bản đồ, tỉ lệ bản đồ và địa phương em', 'Trung du và miền núi Bắc Bộ', 'Đồng bằng Bắc Bộ & Thăng Long – Hà Nội', 'Duyên hải miền Trung và Tây Nguyên'] },
+        ethics: { title: 'Biết ơn người lao động & Thiết lập quan hệ bạn bè', branches: ['Biết ơn người lao động quanh ta', 'Cảm thông và giúp đỡ người gặp khó khăn', 'Quyền và bổn phận cơ bản của trẻ em', 'Quý trọng đồng tiền và tiết kiệm'] },
+        it_tech: { title: 'Soạn thảo Word, Trình chiếu & Trồng cây cảnh', branches: ['Soạn thảo văn bản tiếng Việt có dấu', 'Tạo bài trình chiếu PowerPoint sinh động', 'Lập trình kéo thả Scratch cơ bản', 'Chăm sóc hoa, cây cảnh trong chậu'] }
+      },
+      5: {
+        math: { title: 'Số thập phân, Tỉ số phần trăm & Chuyển động đều', branches: ['Số thập phân và 4 phép tính thập phân', 'Giải toán tỉ số phần trăm thực tế', 'Diện tích hình thang, hình tròn & Thể tích hình hộp', 'Toán chuyển động đều: v = s / t'] },
+        vietnamese: { title: 'Từ đồng nghĩa, Đa nghĩa & Câu ghép chuẩn bị lên lớp 6', branches: ['Từ đồng nghĩa, từ trái nghĩa, từ đa nghĩa', 'Đại từ, kết từ và liên kết câu', 'Cấu tạo câu đơn và câu ghép', 'Viết bài văn tả cảnh, tả người giàu cảm xúc'] },
+        english: { title: 'Kế hoạch tương lai, Sức khỏe & Đọc hiểu cuối cấp', branches: ['Future plans: be going to & will', 'Health problems & Lời khuyên should/shouldn\'t', 'So sánh hơn và so sánh nhất', 'Đọc hiểu đoạn văn ngắn tổng hợp Tiểu học'] },
+        science: { title: 'Biến đổi chất, Năng lượng sạch & Tuổi dậy thì', branches: ['Sự biến đổi vật lí và biến đổi hóa học', 'Năng lượng mặt trời, gió và điện an toàn', 'Sự sinh sản ở thực vật và động vật', 'Chăm sóc sức khỏe tuổi dậy thì và phòng xâm hại'] },
+        history_geo: { title: 'Lịch sử dựng nước, giữ nước & Địa lí Việt Nam', branches: ['Vị trí địa lí, lãnh thổ và biển đảo Việt Nam', 'Các triều đại Lý, Trần, Hậu Lê tiêu biểu', 'Cách mạng tháng Tám 1945 và Điện Biên Phủ 1954', 'Chiến dịch Hồ Chí Minh 1975 và đất nước đổi mới'] },
+        ethics: { title: 'Tôn trọng sự khác biệt & Phòng tránh xâm hại', branches: ['Biết ơn những người có công với Tổ quốc', 'Vượt qua khó khăn trong học tập', 'Bảo vệ cái đúng, cái tốt và môi trường', 'Kỹ năng phòng tránh xâm hại, an toàn mạng'] },
+        it_tech: { title: 'Lập trình Scratch có biến & Mô hình điện mặt trời', branches: ['Cấu trúc rẽ nhánh và lặp trong Scratch', 'Sử dụng biến số tạo trò chơi học tập', 'Tìm hiểu sáng chế và thiết kế sản phẩm', 'Lắp ráp mô hình xe điện / đèn pin đơn giản'] }
+      },
+      6: {
+        math: { title: 'Số nguyên, Tính chia hết, Phân số & Hình học trực quan', branches: ['Tập hợp số tự nhiên và dấu hiệu chia hết', 'Số nguyên âm và 4 phép tính số nguyên', 'Phân số, số thập phân và tỉ số phần trăm', 'Điểm, đường thẳng, đoạn thẳng và góc'] },
+        literature: { title: 'Truyện truyền thuyết, Cổ tích, Thơ lục bát & Văn kể chuyện', branches: ['Truyền thuyết & Cổ tích (Thánh Gióng, Thạch Sanh)', 'Đặc điểm thơ lục bát và biện pháp tu từ', 'Cụm danh từ, cụm động từ, cụm tính từ', 'Viết bài văn kể lại trải nghiệm đáng nhớ'] },
+        english: { title: 'My New School, Wonders of Vietnam & Thì cơ bản', branches: ['Present Simple vs Present Continuous', 'Comparative & Superlative Adjectives', 'Modal Verbs: must, should, might', 'Vocabulary: School, House, Natural Wonders'] },
+        natural_science: { title: 'Đo lường, Các thể của chất, Tế bào & Lực hấp dẫn', branches: ['Đo chiều dài, khối lượng, thời gian, nhiệt độ', 'Nguyên tử, hỗn hợp và tách chất', 'Tế bào – đơn vị cơ bản của sự sống & Đa dạng sinh học', 'Lực tiếp xúc, trọng lực và năng lượng'] },
+        history_geo: { title: 'Lịch sử cổ đại – Thời Bắc thuộc & Trái Đất trong hệ Mặt Trời', branches: ['Xã hội nguyên thủy và các quốc gia cổ đại', 'Văn Lang – Âu Lạc và các cuộc khởi nghĩa chống Bắc thuộc', 'Hệ tọa độ địa lí và chuyển động của Trái Đất', 'Khí quyển, thủy quyển và sinh quyển'] },
+        civic: { title: 'Tự hào truyền thống, Tự lập & Quyền trẻ em', branches: ['Tự hào truyền thống gia đình, dòng họ', 'Yêu thương con người và siêng năng kiên trì', 'Sống tự lập và ứng phó tình huống nguy hiểm', 'Quyền cơ bản của trẻ em theo luật định'] },
+        it: { title: 'Thông tin – Dữ liệu, Mạng Internet & Thuật toán tuần tự', branches: ['Thông tin, dữ liệu và đơn vị đo byte', 'Mạng máy tính, Internet và an toàn thông tin', 'Sơ đồ tư duy số và định dạng bảng Word', 'Thuật toán tuần tự, rẽ nhánh và lặp'] },
+        tech: { title: 'Nhà ở thông minh, Bảo quản thực phẩm & Đồ dùng điện', branches: ['Kiến trúc nhà ở và ngôi nhà thông minh', 'Chế biến và bảo quản thực phẩm an toàn', 'Trang phục và thời trang phù hợp lứa tuổi', 'Nguyên lí sử dụng đồ dùng điện gia đình'] }
+      },
+      7: {
+        math: { title: 'Số hữu tỉ, Số thực, Đại lượng tỉ lệ & Tam giác bằng nhau', branches: ['Số hữu tỉ Q và lũy thừa số hữu tỉ', 'Số vô tỉ, căn bậc hai và tập số thực R', 'Tỉ lệ thức, dãy tỉ số bằng nhau & Biểu thức đại số', 'Các trường hợp bằng nhau của tam giác & Tam giác cân'] },
+        literature: { title: 'Truyện ngụ ngôn, Thơ 4–5 chữ & Văn biểu cảm, Nghị luận', branches: ['Truyện ngụ ngôn, tục ngữ và bài học sâu sắc', 'Thơ bốn chữ, năm chữ & Biện pháp nói quá, nói giảm', 'Số từ, phó từ và liên kết mạch lạc đoạn văn', 'Viết bài văn biểu cảm và phân tích đặc điểm nhân vật'] },
+        english: { title: 'Hobbies, Community Service, Traffic & Past Simple', branches: ['Past Simple & Used to (Thói quen quá khứ)', 'Comparisons: as...as, different from, like', 'Connectors: Although, However, Because', 'Topic Vocabulary: Health, Traffic, Festivals'] },
+        natural_science: { title: 'Nguyên tử – Liên kết hóa học, Tốc độ – Âm thanh & Trao đổi chất', branches: ['Cấu tạo nguyên tử, bảng tuần hoàn và liên kết hóa học', 'Tốc độ chuyển động, đồ thị quãng đường – thời gian', 'Sóng âm, ánh sáng và từ trường nam châm', 'Quang hợp, hô hấp tế bào và cảm ứng ở sinh vật'] },
+        history_geo: { title: 'Phong kiến châu Âu – Đại Việt (Lý, Trần, Lê) & Các châu lục', branches: ['Tây Âu trung đại và phát kiến địa lí', 'Đại Việt thời Lý, Trần và 3 lần kháng chiến chống Mông-Nguyên', 'Khởi nghĩa Lam Sơn và triều Hậu Lê', 'Địa lí tự nhiên – dân cư châu Âu, Á, Phi, Mỹ, Đại Dương'] },
+        civic: { title: 'Quan tâm chia sẻ, Giữ chữ tín & Phòng chống bạo lực học đường', branches: ['Tự hào truyền thống quê hương', 'Quan tâm, cảm thông, chia sẻ & Học tập tự giác', 'Giữ chữ tín và quản lí tiền thông minh', 'Phòng chống bạo lực học đường và tệ nạn xã hội'] },
+        it: { title: 'Hệ điều hành, Bảng tính Excel & Thuật toán tìm kiếm – sắp xếp', branches: ['Phần cứng, phần mềm và hệ điều hành', 'Ứng xử văn minh trên mạng xã hội', 'Công thức hàm SUM, AVERAGE, MAX, MIN trong bảng tính', 'Thuật toán tìm kiếm tuần tự, nhị phân và sắp xếp'] },
+        tech: { title: 'Trồng trọt, Lâm nghiệp, Chăn nuôi & Thủy sản cơ bản', branches: ['Quy trình trồng trọt và nhân giống cây trồng', 'Vai trò của rừng và bảo vệ tài nguyên rừng', 'Chăn nuôi gà, lợn và phòng bệnh vật nuôi', 'Nuôi trồng và bảo vệ nguồn lợi thủy sản'] }
+      },
+      8: {
+        math: { title: 'Hằng đẳng thức, Phân thức, Hàm số bậc nhất & Định lí Thalès', branches: ['Đa thức nhiều biến và 7 Hằng đẳng thức đáng nhớ', 'Phân tích đa thức thành nhân tử & Phân thức đại số', 'Hàm số bậc nhất y = ax + b và phương trình bậc nhất', 'Tứ giác đặc biệt, định lí Pythagore, Thalès & Tam giác đồng dạng'] },
+        literature: { title: 'Truyện lịch sử, Thơ Đường luật, Hài kịch & Văn nghị luận xã hội', branches: ['Truyện lịch sử và nghệ thuật xây dựng nhân vật', 'Thơ thất ngôn bát cú Đường luật & Thơ trào phúng', 'Trợ từ, thán từ, câu hỏi tu từ và nghĩa tường minh – hàm ẩn', 'Viết bài văn nghị luận về một vấn đề đời sống'] },
+        english: { title: 'Leisure Time, Teenagers, Natural Disasters & Reported Speech', branches: ['Verbs of liking + V-ing / to-V & Câu ghép', 'Past Continuous kết hợp Past Simple (when/while)', 'First Conditional & Câu tường thuật cơ bản', 'Vocabulary: Life in the Countryside, Science & Disasters'] },
+        natural_science: { title: 'Phản ứng hóa học – Mol, Áp suất – Điện học & Cơ thể người', branches: ['Phản ứng hóa học, định luật bảo toàn khối lượng và Mol', 'Acid, Base, pH, Oxide và Muối vô cơ', 'Khối lượng riêng, áp suất, lực đẩy Archimedes & Mạch điện', 'Các hệ cơ quan ở người (Tiêu hóa, Tuần hoàn, Thần kinh) & Sinh thái'] },
+        history_geo: { title: 'Cách mạng tư sản, Việt Nam thế kỉ XVI–XIX & Địa lí tự nhiên VN', branches: ['Cách mạng tư sản châu Âu – Mỹ và Cách mạng công nghiệp', 'Việt Nam thời Trịnh–Nguyễn, khởi nghĩa Tây Sơn và triều Nguyễn', 'Vị trí địa lí, địa hình và khoáng sản Việt Nam', 'Khí hậu nhiệt đới ẩm gió mùa, sông ngòi và biển đảo VN'] },
+        civic: { title: 'Tôn trọng đa dạng dân tộc, Bảo vệ môi trường & Phòng ngừa tai nạn', branches: ['Tự hào truyền thống dân tộc Việt Nam', 'Tôn trọng sự đa dạng văn hóa các dân tộc', 'Lao động cần cù, sáng tạo và lập kế hoạch chi tiêu', 'Bảo vệ môi trường và phòng ngừa tai nạn vũ khí, cháy nổ'] },
+        it: { title: 'Lọc sắp xếp Excel, Đạo đức số & Lập trình cấu trúc rẽ nhánh', branches: ['Lịch sử máy tính và thông tin trong môi trường số', 'Đạo đức, bản quyền và văn hóa trong môi trường số', 'Địa chỉ tuyệt đối ($), lọc dữ liệu và biểu đồ bảng tính', 'Lập trình Scratch/Python với biến, biểu thức và rẽ nhánh'] },
+        tech: { title: 'Vẽ kỹ thuật, Cơ khí truyền động & An toàn mạch điện', branches: ['Hình chiếu vuông góc và đọc bản vẽ kỹ thuật', 'Vật liệu cơ khí và bộ truyền động đai, bánh răng', 'An toàn điện và sơ cứu người bị tai nạn điện', 'Thiết kế mạch điện điều khiển đơn giản'] }
+      },
+      9: {
+        math: { title: 'Hệ phương trình, Phương trình bậc hai (Vi-ét) & Đường tròn (Ôn thi vào 10)', branches: ['Hệ phương trình bậc nhất hai ẩn & Giải bài toán lập hệ', 'Căn bậc hai, rút gọn biểu thức chứa căn', 'Hàm số y = ax², công thức nghiệm và Hệ thức Vi-ét', 'Hệ thức lượng tam giác vuông, Đường tròn & Tứ giác nội tiếp'] },
+        literature: { title: 'Truyện Kiều, Thơ hiện đại & Nghị luận văn học (Ôn thi vào 10)', branches: ['Truyện truyền kì và Truyện thơ Nôm (Truyện Kiều)', 'Thơ hiện đại Việt Nam và nghệ thuật biểu đạt', 'Cách dẫn trực tiếp – gián tiếp & Biện pháp tu từ tổng hợp', 'Kỹ năng viết bài Nghị luận văn học & Nghị luận xã hội thi vào 10'] },
+        english: { title: 'Tổng ôn Ngữ pháp, Câu điều kiện, Mệnh đề quan hệ (Thi vào 10)', branches: ['Thì động từ, Câu bị động (Passive) & Câu ước (Wish)', 'Câu điều kiện loại 1–2 và Câu tường thuật (Reported Speech)', 'Mệnh đề quan hệ (who, which, that, whose) & Phrasal Verbs', 'Chiến thuật đọc hiểu và viết lại câu ăn điểm thi vào 10'] },
+        natural_science: { title: 'Quang học – Điện từ, Kim loại – Hữu cơ & Di truyền Mendel', branches: ['Khúc xạ ánh sáng, thấu kính hội tụ – phân kì & Định luật Ohm', 'Dãy hoạt động hóa học kim loại, Alkane, Alkene, Ethylic Alcohol, Acetic Acid', 'ADN, ARN, Protein, Nguyên phân – Giảm phân', 'Quy luật di truyền Mendel và Tiến hóa sinh giới'] },
+        history_geo: { title: 'Lịch sử Thế giới & Việt Nam 1918–nay & Địa lí Kinh tế – Xã hội VN', branches: ['Chiến tranh thế giới II, Chiến tranh Lạnh và xu thế toàn cầu hóa', 'Đảng ra đời 1930, Cách mạng tháng Tám, kháng chiến chống Pháp – Mỹ', 'Dân cư, lao động và các ngành Nông – Công nghiệp – Dịch vụ VN', '7 vùng kinh tế và phát triển tổng hợp kinh tế biển đảo'] },
+        civic: { title: 'Sống có lí tưởng, Khoan dung, Hòa bình & Quyền kinh doanh', branches: ['Sống có lí tưởng và biết khoan dung', 'Tích cực tham gia hoạt động cộng đồng và bảo vệ hòa bình', 'Quản lí thời gian hiệu quả và thích ứng thay đổi', 'Quyền tự do kinh doanh, nghĩa vụ thuế và pháp luật lao động'] },
+        it: { title: 'Cơ sở dữ liệu bảng tính nâng cao, Phần mềm mô phỏng & Định hướng nghề IT', branches: ['Ứng dụng phần mềm mô phỏng trong học tập STEM', 'Hàm điều kiện IF, COUNTIF, SUMIF trong quản lí tài chính', 'Trình bày đa phương tiện và sơ đồ tư duy chuyên nghiệp', 'Tác động công nghệ số và nghề nghiệp lĩnh vực Tin học'] },
+        tech: { title: 'Lắp đặt mạng điện trong nhà & Định hướng nghề nghiệp', branches: ['Thiết bị đóng cắt, bảo vệ và đo lường điện năng', 'Thiết kế và lắp đặt mạch điện chiếu sáng trong nhà', 'Kiểm tra an toàn mạng điện sinh hoạt', 'Khám phá bản thân và định hướng nghề nghiệp sau THCS'] }
+      },
+      10: {
+        math: { title: 'Mệnh đề – Tập hợp, Hàm số bậc hai, Vectơ & Xác suất tổ hợp', branches: ['Mệnh đề logic, Tập hợp & Bất phương trình bậc nhất 2 ẩn', 'Hàm số bậc hai y = ax² + bx + c & Dấu tam thức bậc hai', 'Hệ thức lượng trong tam giác, Vectơ & Tọa độ Oxy', 'Quy tắc đếm, Hoán vị – Chỉnh hợp – Tổ hợp & Xác suất'] },
+        literature: { title: 'Thần thoại – Sử thi, Thơ Đường, Chèo/Tuồng & Tác gia Nguyễn Trãi', branches: ['Thần thoại và Sử thi (Đăm Săn, Ô-đi-xê)', 'Sức hấp dẫn của Thơ Đường luật và Thơ tự do', 'Tác gia Nguyễn Trãi & Bình Ngô đại cáo', 'Viết bài văn nghị luận phân tích tác phẩm & thuyết phục'] },
+        english: { title: 'Family Life, Environment, Inventions & Passive / Relative Clauses', branches: ['Present Simple/Continuous & Future (will / be going to)', 'Passive Voice & Compound Sentences', 'Present Perfect, Gerunds & To-Infinitives', 'Relative Clauses (Defining & Non-defining) & Reported Speech'] },
+        history: { title: 'Các nền Văn minh Thế giới cổ – trung đại & Văn minh Đại Việt', branches: ['Sử học, nguồn sử liệu và vai trò lịch sử', 'Văn minh Ai Cập, Trung Hoa, Ấn Độ, Hy Lạp – La Mã', 'Các cuộc Cách mạng công nghiệp thời cận – hiện đại', 'Văn minh Văn Lang – Âu Lạc, Chăm-pa, Phù Nam & Đại Việt'] },
+        physics: { title: 'Động học, 3 Định luật Newton, Công – Năng lượng & Động lượng', branches: ['Chuyển động thẳng biến đổi đều và rơi tự do', 'Ba định luật Newton và các lực cơ học (Ma sát, Đàn hồi)', 'Công, Công suất, Động năng, Thế năng & Bảo toàn cơ năng', 'Động lượng, bảo toàn động lượng và chuyển động tròn đều'] },
+        chemistry: { title: 'Cấu tạo Nguyên tử, Bảng tuần hoàn, Liên kết, Oxi hóa – Khử & Halogen', branches: ['Cấu tạo nguyên tử, orbital và cấu hình electron', 'Bảng tuần hoàn và quy luật biến đổi tuần hoàn', 'Liên kết ion, cộng hóa trị, liên kết hydrogen & Enthalpy', 'Phản ứng oxi hóa – khử, tốc độ phản ứng & Nhóm Halogen (VIIA)'] },
+        biology: { title: 'Thành phần hóa học, Cấu trúc Tế bào, Chu kì tế bào & Vi sinh vật', branches: ['Cacbohidrat, Lipit, Protein, Axit nucleic (ADN, ARN)', 'Tế bào nhân sơ, nhân thực & Vận chuyển qua màng sinh chất', 'Chuyển hóa năng lượng, Enzyme, Quang hợp – Hô hấp tế bào', 'Chu kì tế bào, Nguyên phân – Giảm phân & Công nghệ Vi sinh – Virus'] },
+        geography: { title: 'Bản đồ, Thạch quyển, Khí quyển, Thủy quyển & Địa lí Kinh tế đại cương', branches: ['Hệ thống kinh vĩ tuyến, phép chiếu và sử dụng bản đồ', 'Nội lực, ngoại lực, thạch quyển và khí quyển – gió mùa', 'Thủy quyển, thổ nhưỡng và quy luật địa đới – phi địa đới', 'Địa lí dân cư, nông nghiệp, công nghiệp và dịch vụ toàn cầu'] },
+        economics_law: { title: 'Nền kinh tế, Thị trường, Ngân sách Nhà nước & Hiến pháp VN', branches: ['Các hoạt động kinh tế, chủ thể kinh tế và cơ chế thị trường', 'Ngân sách Nhà nước, Thuế, Tín dụng và Lập kế hoạch tài chính', 'Hệ thống chính trị nước CHXHCN Việt Nam', 'Hiến pháp 2013 và quyền, nghĩa vụ cơ bản của công dân'] },
+        it: { title: 'Biểu diễn thông tin, Mạng LAN/Internet, Đồ họa & Lập trình Python', branches: ['Hệ nhị phân, biểu diễn số/văn bản và thiết bị số thông minh', 'Mạng máy tính, điện toán đám mây và phòng chống mã độc', 'Thiết kế đồ họa vectơ cơ bản (Inkscape)', 'Lập trình Python: biến, rẽ nhánh if, vòng lặp for/while, hàm và list'] },
+        tech: { title: 'Thiết kế Kỹ thuật, Hình chiếu trục đo & Vẽ kỹ thuật CAD', branches: ['Vai trò công nghệ và các cuộc cách mạng công nghiệp', 'Tiêu chuẩn bản vẽ kỹ thuật, hình cắt và mặt cắt', 'Hình chiếu vuông góc và hình chiếu trục đo', 'Quy trình thiết kế kỹ thuật và bản vẽ bằng máy tính CAD'] }
+      },
+      11: {
+        math: { title: 'Lượng giác, Dãy số – Giới hạn, Đạo hàm & Quan hệ Vuông góc', branches: ['Hàm số và phương trình lượng giác cơ bản', 'Cấp số cộng, cấp số nhân & Giới hạn dãy số – hàm số', 'Hàm số mũ, logarit và quy tắc tính Đạo hàm', 'Quan hệ song song, vuông góc, góc và khoảng cách trong không gian'] },
+        literature: { title: 'Truyện thơ Nôm, Kí, Bi kịch & Tác gia Nguyễn Du', branches: ['Truyện ngắn hiện đại (Chí Phèo, Vợ nhặt) và điểm nhìn trần thuật', 'Cấu tứ, hình ảnh trong thơ trữ tình tượng trưng', 'Tác gia Nguyễn Du và giá trị nhân đạo Truyện Kiều', 'Viết bài nghị luận văn học và nghị luận xã hội chuyên sâu'] },
+        english: { title: 'Generation Gap, ASEAN, Global Warming & Participle / Cleft Sentences', branches: ['Past Simple vs Present Perfect & Modal Verbs (must/have to/should)', 'Gerunds as subjects/objects & Present/Past Participle Clauses', 'Cleft sentences (It is... that...) & Linking words', 'Topic Focus: Healthy Life, Cities of the Future, Global Warming'] },
+        history: { title: 'Cách mạng tư sản, CNXH hiện thực, Đông Nam Á & Bảo vệ Tổ quốc', branches: ['Cách mạng tư sản và sự phát triển của Chủ nghĩa tư bản', 'Cách mạng tháng Mười Nga 1917 và sự phát triển CNXH', 'Quá trình giành độc lập của các nước Đông Nam Á', 'Các cuộc chiến tranh bảo vệ Tổ quốc và cải cách lớn ở Việt Nam'] },
+        physics: { title: 'Dao động điều hòa, Sóng cơ – Giao thoa, Điện trường & Dòng điện không đổi', branches: ['Dao động điều hòa: x = A cos(ωt + φ) và con lắc đơn – lò xo', 'Sóng cơ, sóng điện từ, giao thoa sóng và sóng dừng', 'Định luật Coulomb, cường độ điện trường, điện thế và tụ điện', 'Định luật Ohm cho toàn mạch, nguồn điện và công suất điện'] },
+        chemistry: { title: 'Cân bằng hóa học, Nitrogen – Sulfur & Đại cương Hóa Hữu cơ', branches: ['Cân bằng hóa học (Le Chatelier) và sự điện li – pH dung dịch', 'Đơn chất, hợp chất của Nitrogen (NH3, HNO3) và Sulfur (SO2, H2SO4)', 'Đại cương hóa học hữu cơ, đồng đẳng, đồng phân và danh pháp IUPAC', 'Hydrocarbon (Alkane, Alkene, Alkyne, Arene), Alcohol, Phenol, Aldehyde, Acid'] },
+        biology: { title: 'Trao đổi chất, Cảm ứng, Sinh trưởng & Sinh sản ở Thực vật – Động vật', branches: ['Trao đổi nước, khoáng, quang hợp (C3, C4, CAM) và hô hấp thực vật', 'Tiêu hóa, hô hấp, tuần hoàn máu và miễn dịch ở động vật', 'Cảm ứng thực vật và dẫn truyền xung thần kinh – cung phản xạ', 'Hormone sinh trưởng, phát triển và sinh sản hữu tính – vô tính'] },
+        geography: { title: 'Kinh tế – Xã hội Thế giới & Các khu vực, Cường quốc tiêu biểu', branches: ['Khác biệt nhóm nước phát triển – đang phát triển & Toàn cầu hóa', 'Khu vực Mỹ La-tinh, Liên minh châu Âu (EU) và Đông Nam Á (ASEAN)', 'Địa lí kinh tế Hoa Kỳ, Liên bang Nga và Nhật Bản', 'Địa lí kinh tế Trung Quốc và Cộng hòa Nam Phi'] },
+        economics_law: { title: 'Cạnh tranh, Cung – Cầu, Lạm phát – Thất nghiệp & Quyền bình đẳng', branches: ['Cạnh tranh, cung – cầu và hình thành giá cả thị trường', 'Lạm phát, thất nghiệp và chính sách điều tiết vĩ mô', 'Ý tưởng kinh doanh, đạo đức kinh doanh và văn hóa tiêu dùng', 'Quyền bình đẳng của công dân, quyền dân chủ và tự do cơ bản'] },
+        it: { title: 'Hệ điều hành mã nguồn mở, Cơ sở dữ liệu SQL & Kỹ thuật lập trình', branches: ['Hệ điều hành máy tính, di động và phần mềm nguồn mở', 'Lưu trữ dữ liệu đám mây và phòng chống lừa đảo trực tuyến', 'Thiết kế Cơ sở dữ liệu quan hệ (Khóa chính, khóa ngoại) và truy vấn SQL', 'Kỹ thuật lập trình đệ quy, tìm kiếm và sắp xếp nâng cao'] },
+        tech: { title: 'Cơ khí Chế tạo, Động cơ đốt trong & Hệ thống truyền lực Ô tô', branches: ['Vật liệu cơ khí mới và các phương pháp gia công cắt gọt, đúc, hàn', 'Quy trình sản xuất cơ khí tự động hóa (CNC, Robot công nghiệp)', 'Cấu tạo và nguyên lí làm việc của động cơ đốt trong 4 kì', 'Hệ thống truyền lực, phanh, lái và bảo dưỡng ô tô cơ bản'] }
+      },
+      12: {
+        math: { title: 'Khảo sát Hàm số, Nguyên hàm – Tích phân & Hình Oxyz (Thi TN THPT)', branches: ['Đơn điệu, Cực trị, GTLN–GTNN và Tiệm cận đồ thị hàm số', 'Vectơ và Hệ trục tọa độ Oxyz (Mặt phẳng, Đường thẳng, Mặt cầu)', 'Nguyên hàm, Tích phân và ứng dụng tính Diện tích – Thể tích', 'Thống kê mẫu ghép nhóm & Xác suất có điều kiện (Công thức Bayes)'] },
+        literature: { title: 'Văn học Hiện đại, Tác gia Hồ Chí Minh & Nghị luận tổng hợp', branches: ['Truyện truyền kì, Tiểu thuyết hiện đại và Phong cách cổ điển – lãng mạn', 'Tác gia Hồ Chí Minh & Tuyên ngôn Độc lập (1945)', 'Phóng sự, Hồi kí, Hài kịch và Thơ hiện đại giàu suy tưởng', 'Chiến lược làm bài Đọc hiểu & Nghị luận xã hội – văn học thi TN'] },
+        english: { title: 'Life Stories, Green Living, AI World & Tổng ôn Thi TN THPT', branches: ['Tenses & Subject-Verb Agreement (Phối hợp thì chuẩn xác)', 'Relative Clauses, Participle Clauses & Inversion (Đảo ngữ)', 'Conditional Sentences, Reported Speech & Collocations nâng cao', 'Kỹ năng Reading Comprehension, Cloze Test & Sắp xếp hội thoại'] },
+        history: { title: 'Trật tự Thế giới sau 1945, Kháng chiến 1945–1975 & Công cuộc Đổi mới', branches: ['Liên Hợp Quốc, Trật tự hai cực I-an-ta và ASEAN', 'Cách mạng tháng Tám 1945 và kháng chiến chống Pháp (1945–1954)', 'Kháng chiến chống Mỹ cứu nước (1954–1975) & Bảo vệ biên giới', 'Công cuộc Đổi mới từ 1986 và hoạt động đối ngoại Việt Nam'] },
+        physics: { title: 'Vật lí Nhiệt, Khí lí tưởng, Từ trường & Vật lí Hạt nhân', branches: ['Nội năng, Định luật I Nhiệt động lực học và nhiệt dung riêng', 'Phương trình trạng thái Khí lí tưởng (pV = nRT) và áp suất khí', 'Lực từ, Cảm ứng điện từ (Faraday – Lenz) và Dòng điện xoay chiều', 'Cấu tạo hạt nhân, Độ hụt khối, Phóng xạ và Phản ứng phân hạch – nhiệt hạch'] },
+        chemistry: { title: 'Ester – Carbohydrate – Amine, Polymer, Pin điện & Kim loại chuyển tiếp', branches: ['Ester – Lipid (xà phòng hóa) và Carbohydrate (Glucose, Tinh bột, Cellulose)', 'Amine, Amino acid, Peptide – Protein và Vật liệu Polymer', 'Thế điện cực chuẩn, Pin điện hóa và Điện phân dung dịch', 'Đại cương Kim loại, Nhóm IA – IIA và Phức chất Kim loại chuyển tiếp'] },
+        biology: { title: 'Cơ chế Di truyền Phân tử, Quy luật Di truyền, Tiến hóa & Sinh thái học', branches: ['Cơ chế nhân đôi ADN, Phiên mã, Dịch mã & Điều hòa biểu hiện gen (Operon Lac)', 'Đột biến gen, Đột biến NST & Công nghệ gen', 'Quy luật Mendel, Liên kết – Hoán vị gen, Di truyền quần thể (Hardy–Weinberg)', 'Bằng chứng tiến hóa, Học thuyết hiện đại & Hệ sinh thái – Sinh quyển'] },
+        geography: { title: 'Địa lí Tự nhiên, Dân cư, Kinh tế ngành & 7 Vùng Kinh tế Việt Nam', branches: ['Vị trí địa lí, thiên nhiên nhiệt đới ẩm gió mùa & Phân hóa đa dạng', 'Dân số, lao động, việc làm và đô thị hóa Việt Nam', 'Chuyển dịch cơ cấu kinh tế: Nông – Lâm – Thủy sản, Công nghiệp, Dịch vụ', 'Phát triển kinh tế – xã hội 7 vùng kinh tế và Kinh tế biển đảo'] },
+        economics_law: { title: 'Tăng trưởng Kinh tế, Hội nhập Quốc tế, Bảo hiểm & Pháp luật Quốc tế', branches: ['Tăng trưởng, phát triển kinh tế và Hội nhập kinh tế quốc tế', 'Bảo hiểm, An sinh xã hội và Quản lí thu chi gia đình', 'Quyền và nghĩa vụ công dân về kinh doanh, thuế, tài sản và hôn nhân', 'Công pháp quốc tế, Công ước Luật Biển 1982 (UNCLOS) và WTO'] },
+        it: { title: 'Trí tuệ Nhân tạo (AI), Mạng giao thức TCP/IP & Thiết kế Web HTML/CSS', branches: ['Trí tuệ nhân tạo (AI), ứng dụng thực tiễn và đạo đức sử dụng AI', 'Thiết bị mạng (Switch, Router), giao thức TCP/IP và chia sẻ tài nguyên', 'Thiết kế trang web chuẩn với HTML5 (Biểu mẫu, Đa phương tiện)', 'Định kiểu giao diện CSS, Box Model, Flexbox và Định hướng nghề CNTT'] },
+        tech: { title: 'Kỹ thuật Điện tử – Mạch logic, Điện 3 pha & Nuôi trồng công nghệ cao', branches: ['Hệ thống điện quốc gia và mạch điện xoay chiều ba pha', 'Linh kiện điện tử (Diode, Transistor, IC) và khuếch đại thuật toán', 'Điện tử số: Cổng logic cơ bản (AND, OR, NOT) và vi điều khiển', 'Ứng dụng công nghệ sinh học và IoT trong lâm nghiệp – thủy sản hiện đại'] }
+      }
+    };
+
+    // Tạo đầy đủ dữ liệu khóa học (4 nhánh Sơ đồ tư duy + 4 câu Trắc nghiệm thích ứng) cho mọi Lớp 1–12
+    function getCourseData(grade, subjectKey) {
+      const meta = SUBJECT_META[subjectKey] || SUBJECT_META.math;
+      const gradeData = GRADE_CURRICULUM_TOPICS[grade] || GRADE_CURRICULUM_TOPICS[12];
+      const topicInfo = gradeData[subjectKey] || {
+        title: `Kiến thức trọng tâm ${meta.name} Lớp ${grade}`,
+        branches: [
+          `Khái niệm cốt lõi ${meta.name} ${grade}`,
+          `Quy tắc & phương pháp trọng tâm`,
+          `Dạng bài tập vận dụng phổ biến`,
+          `Lỗi sai thường gặp & mẹo làm nhanh`
+        ]
+      };
+
+      const palette = ['#226b4f', '#0f766e', '#b4691e', '#c4622d'];
+      const defaultMasteries = [78, 64, 52, 44];
+      const defaultReviewDays = [3, 1, 1, 0];
+
+      const branches = topicInfo.branches.map((branchName, i) => ({
+        id: `g${grade}_${subjectKey}_b${i + 1}`,
+        name: branchName,
+        color: palette[i % palette.length],
+        mastery: defaultMasteries[i],
+        nextReviewDays: defaultReviewDays[i],
+        summary: `Trọng tâm phần "${branchName}" trong chương trình ${meta.name} Lớp ${grade} (${topicInfo.title}), giúp nắm chắc bản chất lý thuyết và áp dụng chính xác vào bài kiểm tra.`,
+        keyPoints: [
+          `Nắm chắc định nghĩa, quy luật và từ khóa cốt lõi của "${branchName}"`,
+          `Phân biệt rõ mối liên hệ giữa "${branchName}" với tổng thể chủ đề "${topicInfo.title}"`,
+          `Thực hành nhận diện bẫy thường gặp và luyện lại sau 1 – 3 – 7 ngày theo lịch ngắt quãng`
+        ],
+        tip: `Gấp vở lại và tự diễn đạt 2 ý chính nhất của "${branchName}" bằng lời của chính bạn trong 20 giây để nhớ lâu gấp 2 lần!`
+      }));
+
+      // Tạo bộ 4 câu hỏi trắc nghiệm thích ứng với đáp án đúng phân bố đều A/B/C/D
+      const questions = branches.map((b, idx) => {
+        const others = branches.filter(o => o.id !== b.id);
+        const correctPos = idx % 4;
+        const distractors = [
+          `Chỉ áp dụng riêng cho nội dung "${others[0].name}" mà không liên quan phần đang hỏi`,
+          `Thuộc phạm vi kiến thức của "${others[1].name}" chứ không phải "${b.name}"`,
+          `Là phần đọc thêm ngoài chương trình, không cần hệ thống vào sơ đồ tư duy`
+        ];
+        const correctOpt = `Hệ thống rõ từ khóa cốt lõi, bản chất và cách vận dụng chuẩn của "${b.name}"`;
+        const options = [...distractors];
+        options.splice(correctPos, 0, correctOpt);
+
+        const prompts = [
+          `Trong chuyên đề "${topicInfo.title}" (${meta.name} Lớp ${grade}), mục tiêu trọng tâm nhất khi ôn nhánh "${b.name}" là gì?`,
+          `Khi lập sơ đồ tư duy môn ${meta.name} Lớp ${grade}, đâu là cách nắm chắc phần "${b.name}" hiệu quả nhất?`,
+          `Ở mức độ Thông hiểu của môn ${meta.name} Lớp ${grade}, phát biểu nào đúng về nhánh kiến thức "${b.name}"?`,
+          `Để tránh mất điểm phần "${b.name}" (${meta.name} Lớp ${grade}), học sinh cần ưu tiên điều nào sau đây?`
+        ];
+
+        return {
+          id: `g${grade}_${subjectKey}_q${idx + 1}`,
+          branchId: b.id,
+          difficulty: idx === 0 ? 1 : (idx === 3 ? 3 : 2),
+          question: prompts[idx],
+          options,
+          correct: correctPos,
+          explanation: `Phần "${b.name}" là một trong 4 trụ cột của chuyên đề "${topicInfo.title}". ${b.tip}`
+        };
+      });
+
+      return {
+        subject: `${meta.name} ${grade}`,
+        icon: meta.icon,
+        badge: meta.badge,
+        category: meta.category,
+        title: topicInfo.title,
+        branches,
+        questions
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. TRẠNG THÁI ỨNG DỤNG (APP STATE) & LƯU TRỮ LOCALSTORAGE CHO GITHUB PAGES
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'mindpath_ai_paper_v3';
+
+    let appState = {
+      theme: 'paper',           // Mẫu 3 hoàn thiện: 'paper' (Giấy ấm) | 'paper-dark' (Đêm dịu mắt)
+      activeTab: 'upload',      // 'upload' | 'mindmap' | 'quiz' | 'schedule'
+      mobileFrameMode: false,
+      studentName: 'Minh Anh',
+      geminiApiKey: '',
+      grade: 12,                // Hỗ trợ đầy đủ Lớp 1 đến Lớp 12
+      activeLevel: 'high',      // 'primary' (1-5) | 'secondary' (6-9) | 'high' (10-12)
+      subjectFilter: 'all',     // 'all' | 'core' | 'natural' | 'social' | 'tech'
+      courseKey: 'math',
+      course: null,             // Bản sao có thể thay đổi trực tiếp khi học
+      courseProgress: {},       // Lưu độ vững & lịch ôn từng nhánh theo khóa `${grade}_${subjectKey}`
+      selectedBranchId: null,
+      uploadedImageBase64: null,
+      uploadedImageMime: null,
+      xp: 420,
+      streak: 7,
+      examDate: '2026-12-20',
+      pomodoro: {
+        mode: 'focus',          // 'focus' (25p) | 'rest' (5p nghỉ mắt)
+        secondsLeft: 25 * 60,
+        running: false,
+        intervalId: null
+      },
+      quiz: {
+        queue: [],
+        currentIndex: 0,
+        answered: false,
+        combo: 0,
+        filterBranchId: null
+      }
+    };
+
+    function savePersistedState() {
+      try {
+        if (appState.course && appState.courseKey) {
+          const progKey = `${appState.grade}_${appState.courseKey}`;
+          appState.courseProgress[progKey] = appState.course.branches.map(b => ({
+            id: b.id,
+            mastery: b.mastery,
+            nextReviewDays: b.nextReviewDays
+          }));
+        }
+        const snapshot = {
+          theme: appState.theme,
+          studentName: appState.studentName,
+          geminiApiKey: appState.geminiApiKey,
+          grade: appState.grade,
+          courseKey: appState.courseKey,
+          xp: appState.xp,
+          streak: appState.streak,
+          examDate: appState.examDate,
+          courseProgress: appState.courseProgress
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (e) {
+        // Bỏ qua an toàn nếu trình duyệt chặn localStorage
+      }
+    }
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.theme === 'paper' || parsed.theme === 'paper-dark') appState.theme = parsed.theme;
+        if (typeof parsed.studentName === 'string' && parsed.studentName.trim()) appState.studentName = parsed.studentName.trim();
+        if (typeof parsed.geminiApiKey === 'string') appState.geminiApiKey = parsed.geminiApiKey.trim();
+        if (Number.isInteger(parsed.grade) && parsed.grade >= 1 && parsed.grade <= 12) appState.grade = parsed.grade;
+        if (typeof parsed.courseKey === 'string') appState.courseKey = parsed.courseKey;
+        if (typeof parsed.xp === 'number') appState.xp = parsed.xp;
+        if (typeof parsed.streak === 'number') appState.streak = parsed.streak;
+        if (typeof parsed.examDate === 'string' && parsed.examDate) appState.examDate = parsed.examDate;
+        if (parsed.courseProgress && typeof parsed.courseProgress === 'object') appState.courseProgress = parsed.courseProgress;
+      } catch (e) {
+        // Dùng trạng thái mặc định nếu dữ liệu lưu bị lỗi
+      }
+    }
+
+    function applyStudentProfileUI() {
+      const name = appState.studentName || 'Học sinh';
+      const nameEl = document.getElementById('profile-student-name');
+      if (nameEl) nameEl.textContent = name;
+
+      const initialsEl = document.getElementById('profile-avatar-initials');
+      if (initialsEl) {
+        const words = name.trim().split(/\s+/);
+        const initials = words.length >= 2
+          ? (words[0][0] + words[words.length - 1][0]).toUpperCase()
+          : name.slice(0, 2).toUpperCase();
+        initialsEl.textContent = initials || 'HS';
+      }
+
+      // Cập nhật nhãn trạng thái kết nối Gemini AI trên thanh trên cùng
+      const hasKey = Boolean(appState.geminiApiKey);
+      const dot = document.getElementById('ai-status-dot');
+      const label = document.getElementById('ai-status-label');
+      const modalBadge = document.getElementById('modal-api-badge');
+      if (dot) dot.style.background = hasKey ? 'var(--success)' : 'var(--warning)';
+      if (label) label.textContent = hasKey ? 'Gemini AI Sẵn sàng' : 'AI Offline';
+      if (modalBadge) modalBadge.textContent = hasKey ? 'Đã kết nối Gemini' : 'Chế độ Offline';
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. KHỞI TẠO ỨNG DỤNG KHI TẢI TRANG
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      setTheme(appState.theme, false);
+      populateGradeSelects();
+      applyStudentProfileUI();
+
+      const examInput = document.getElementById('exam-date-input');
+      if (examInput && appState.examDate) examInput.value = appState.examDate;
+
+      selectGrade(appState.grade, false);
+      switchTab('upload', false);
+      updateExamCountdown();
+      setPomodoroMode('focus', false);
+      window.addEventListener('resize', drawMindmapLines);
+    });
+
+    // -------------------------------------------------------------------------
+    // 4. CHUYỂN ĐỔI SÁNG / TỐI DỊU MẮT (MẪU 3) & KHUNG XEM APP ĐIỆN THOẠI
+    // -------------------------------------------------------------------------
+    function setTheme(themeName, notify = true) {
+      const targetTheme = themeName === 'paper-dark' ? 'paper-dark' : 'paper';
+
+      appState.theme = targetTheme;
+      document.documentElement.setAttribute('data-theme', targetTheme);
+
+      // Làm nổi bật chế độ Sáng Giấy ấm hoặc Đêm dịu mắt đang dùng
+      document.querySelectorAll('.theme-pill').forEach(btn => {
+        const isActive = btn.id === `theme-btn-${targetTheme}`;
+        if (isActive) {
+          btn.style.background = 'var(--accent)';
+          btn.style.color = '#ffffff';
+          btn.style.borderColor = 'transparent';
+        } else {
+          btn.style.background = 'var(--bg-surface)';
+          btn.style.color = 'var(--text-secondary)';
+          btn.style.borderColor = 'var(--border-color)';
+        }
+      });
+
+      savePersistedState();
+      requestAnimationFrame(drawMindmapLines);
+
+      if (notify) {
+        showToast(targetTheme === 'paper-dark'
+          ? '🌙 Đã bật chế độ Đêm dịu mắt — Giảm ánh sáng xanh khi học tối!'
+          : '☀️ Đã bật chế độ Giấy ấm — Rõ nét và êm mắt như sổ tay!');
+      }
+    }
+
+    function togglePreviewMode() {
+      appState.mobileFrameMode = !appState.mobileFrameMode;
+      const shell = document.getElementById('app-shell');
+      const sidebar = document.getElementById('desktop-sidebar');
+      const mobileNav = document.getElementById('mobile-bottom-nav');
+      const label = document.getElementById('preview-mode-label');
+
+      if (shell) {
+        shell.classList.toggle('mobile-preview-shell', appState.mobileFrameMode);
+      }
+      if (sidebar) {
+        sidebar.style.display = appState.mobileFrameMode ? 'none' : '';
+      }
+      if (mobileNav) {
+        if (appState.mobileFrameMode) {
+          mobileNav.style.display = 'grid';
+          mobileNav.style.position = 'sticky';
+        } else {
+          mobileNav.style.display = '';
+          mobileNav.style.position = '';
+        }
+      }
+      if (label) {
+        label.textContent = appState.mobileFrameMode ? 'Xem bản Web' : 'Xem khung App';
+      }
+
+      setTimeout(drawMindmapLines, 320);
+      showToast(appState.mobileFrameMode ? '📱 Đang xem mô phỏng khung App điện thoại' : '💻 Đã quay lại giao diện Web toàn màn hình');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. ĐIỀU HƯỚNG 4 MÀN HÌNH CHỨC NĂNG (NẠP BÀI / SƠ ĐỒ / TRẮC NGHIỆM / LỊCH ÔN)
+    // -------------------------------------------------------------------------
+    function switchTab(tabName, scrollTop = true) {
+      const validTabs = ['upload', 'mindmap', 'quiz', 'schedule'];
+      const targetTab = validTabs.includes(tabName) ? tabName : 'upload';
+      appState.activeTab = targetTab;
+
+      // Ẩn tất cả màn hình và chỉ hiển thị màn hình đang chọn
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const activeView = document.getElementById(`view-${targetTab}`);
+      if (activeView) activeView.classList.remove('hidden');
+
+      // Cập nhật trạng thái nổi bật trên Sidebar Desktop
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.nav === targetTab;
+        if (isActive) {
+          btn.style.background = 'var(--accent-soft)';
+          btn.style.color = 'var(--accent-text)';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--text-secondary)';
+        }
+      });
+
+      // Cập nhật trạng thái nổi bật trên thanh điều hướng Mobile
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.navMobile === targetTab;
+        if (isActive) {
+          btn.style.background = 'var(--accent-soft)';
+          btn.style.color = 'var(--accent-text)';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--text-muted)';
+        }
+      });
+
+      // Đồng bộ lại giao diện tương ứng khi mở tab
+      if (targetTab === 'mindmap') {
+        renderMindmap();
+        setTimeout(drawMindmapLines, 60);
+      } else if (targetTab === 'quiz') {
+        renderQuizView();
+      } else if (targetTab === 'schedule') {
+        renderScheduleView();
+      }
+
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. CHỌN LỚP 1–12, THƯ VIỆN MÔN THEO LỚP & PHÂN TÍCH GEMINI AI
+    // -------------------------------------------------------------------------
+    function populateGradeSelects() {
+      const optionsHtml = Array.from({ length: 12 }, (_, i) => {
+        const g = i + 1;
+        const levelLabel = GRADE_LEVELS[getLevelForGrade(g)].label;
+        return `<option value="${g}" style="color: #0f172a; background: #ffffff;">Lớp ${g} (${levelLabel})</option>`;
+      }).join('');
+
+      const desktopGrade = document.getElementById('quick-grade-select');
+      if (desktopGrade) desktopGrade.innerHTML = optionsHtml;
+
+      const mobileGrade = document.getElementById('mobile-grade-select');
+      if (mobileGrade) {
+        mobileGrade.innerHTML = Array.from({ length: 12 }, (_, i) =>
+          `<option value="${i + 1}" style="color: #0f172a; background: #ffffff;">Lớp ${i + 1}</option>`
+        ).join('');
+      }
+    }
+
+    function selectLevel(levelKey) {
+      if (!GRADE_LEVELS[levelKey]) return;
+      appState.activeLevel = levelKey;
+      // Nếu lớp hiện tại không thuộc cấp mới chọn thì chuyển sang lớp đầu tiên của cấp đó
+      if (!GRADE_LEVELS[levelKey].grades.includes(appState.grade)) {
+        selectGrade(GRADE_LEVELS[levelKey].grades[0], true);
+      } else {
+        renderGradeSelectors();
+      }
+    }
+
+    function selectGrade(grade, notify = true) {
+      const validGrade = Math.min(12, Math.max(1, Number(grade) || 12));
+      appState.grade = validGrade;
+      appState.activeLevel = getLevelForGrade(validGrade);
+      appState.subjectFilter = 'all';
+
+      // Đồng bộ dropdown chọn lớp trên Header Desktop & Mobile
+      const desktopGrade = document.getElementById('quick-grade-select');
+      if (desktopGrade) desktopGrade.value = String(validGrade);
+      const mobileGrade = document.getElementById('mobile-grade-select');
+      if (mobileGrade) mobileGrade.value = String(validGrade);
+
+      const levelInfo = GRADE_LEVELS[appState.activeLevel];
+      const subjects = GRADE_SUBJECTS[validGrade] || GRADE_SUBJECTS[12];
+
+      // Cập nhật nhãn tiêu đề & hồ sơ học sinh
+      const heading = document.getElementById('library-heading');
+      if (heading) heading.textContent = `Thư viện Lớp ${validGrade} (${subjects.length} môn)`;
+      const levelBadge = document.getElementById('library-level-badge');
+      if (levelBadge) levelBadge.textContent = `${levelInfo.label} • GDPT 2018`;
+      const gradePillInfo = document.getElementById('selected-grade-pill-info');
+      if (gradePillInfo) gradePillInfo.textContent = `Đang chọn Lớp ${validGrade}`;
+      const profileGrade = document.getElementById('profile-grade-label');
+      if (profileGrade) profileGrade.textContent = `Lớp ${validGrade} • ${levelInfo.label}`;
+
+      renderGradeSelectors();
+      renderSubjectFilterBar();
+      populateQuickSubjectSelect();
+
+      // Giữ nguyên môn đang học nếu lớp mới cũng có môn đó, ngược lại chọn môn đầu tiên (Toán)
+      const nextSubjectKey = subjects.includes(appState.courseKey) ? appState.courseKey : subjects[0];
+      loadPreset(nextSubjectKey, false);
+
+      if (notify) {
+        showToast(`🎓 Đã chuyển sang chương trình Lớp ${validGrade} (${levelInfo.label} — ${subjects.length} môn học)`);
+      }
+    }
+
+    function renderGradeSelectors() {
+      // Tô nổi bật 3 tab cấp học (Tiểu học, THCS, THPT)
+      document.querySelectorAll('.level-tab').forEach(btn => {
+        const active = btn.dataset.level === appState.activeLevel;
+        if (active) {
+          btn.style.background = 'var(--accent)';
+          btn.style.color = '#ffffff';
+          btn.style.borderColor = 'transparent';
+        } else {
+          btn.style.background = 'var(--bg-surface)';
+          btn.style.color = 'var(--text-secondary)';
+          btn.style.borderColor = 'var(--border-color)';
+        }
+      });
+
+      // Render các nút chọn lớp cụ thể của cấp đang mở (VD: Lớp 10, Lớp 11, Lớp 12)
+      const pillsBar = document.getElementById('grade-pills-bar');
+      if (!pillsBar) return;
+      const grades = GRADE_LEVELS[appState.activeLevel].grades;
+
+      pillsBar.innerHTML = grades.map(g => {
+        const active = g === appState.grade;
+        return `
+          <button type="button" onclick="selectGrade(${g})"
+                  class="flex-1 min-w-[64px] py-1.5 px-2.5 rounded-xl text-xs font-extrabold border transition cursor-pointer"
+                  style="background: ${active ? 'var(--accent-soft)' : 'var(--bg-surface)'};
+                         color: ${active ? 'var(--accent-text)' : 'var(--text-secondary)'};
+                         border-color: ${active ? 'var(--accent)' : 'var(--border-color)'};">
+            Lớp ${g}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSubjectFilterBar() {
+      const bar = document.getElementById('subject-filter-bar');
+      if (!bar) return;
+      const subjects = GRADE_SUBJECTS[appState.grade] || [];
+      const categoriesPresent = new Set(subjects.map(k => (SUBJECT_META[k] || {}).category));
+
+      const chips = [
+        { id: 'all', label: `Tất cả (${subjects.length})` },
+        { id: 'core', label: 'Bắt buộc' },
+        { id: 'natural', label: appState.grade <= 5 ? 'Khoa học' : 'Tự nhiên' },
+        { id: 'social', label: 'Xã hội' },
+        { id: 'tech', label: 'Tin & CN' }
+      ].filter(c => c.id === 'all' || categoriesPresent.has(c.id));
+
+      bar.innerHTML = chips.map(c => `
+        <button type="button" onclick="setSubjectFilter('${c.id}')" data-filter="${c.id}"
+                class="filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer">
+          ${c.label}
+        </button>
+      `).join('');
+
+      setSubjectFilter(appState.subjectFilter);
+    }
+
+    function populateQuickSubjectSelect() {
+      const select = document.getElementById('quick-subject-select');
+      if (!select) return;
+      const subjects = GRADE_SUBJECTS[appState.grade] || SUBJECT_ORDER;
+      select.innerHTML = subjects.map(key => {
+        const c = getCourseData(appState.grade, key);
+        return `<option value="${key}" style="color: #0f172a; background: #ffffff;">${c.icon} ${c.subject} — ${c.title}</option>`;
+      }).join('');
+    }
+
+    function setSubjectFilter(category) {
+      appState.subjectFilter = category;
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        const active = chip.dataset.filter === category;
+        if (active) {
+          chip.style.background = 'var(--accent)';
+          chip.style.color = '#ffffff';
+          chip.style.borderColor = 'transparent';
+        } else {
+          chip.style.background = 'var(--bg-surface-alt)';
+          chip.style.color = 'var(--text-secondary)';
+          chip.style.borderColor = 'var(--border-color)';
+        }
+      });
+      renderSubjectLibrary();
+    }
+
+    function renderSubjectLibrary() {
+      const listEl = document.getElementById('subject-library-list');
+      if (!listEl) return;
+
+      const subjectsOfGrade = GRADE_SUBJECTS[appState.grade] || SUBJECT_ORDER;
+      const filteredKeys = subjectsOfGrade.filter(key => {
+        if (appState.subjectFilter === 'all') return true;
+        return (SUBJECT_META[key]?.category) === appState.subjectFilter;
+      });
+
+      listEl.innerHTML = filteredKeys.map(key => {
+        const c = getCourseData(appState.grade, key);
+        const isSelected = key === appState.courseKey;
+        return `
+          <button onclick="loadPreset('${key}')" id="preset-${key}" type="button"
+                  class="preset-card w-full text-left p-3 rounded-2xl border transition flex items-center gap-3 cursor-pointer"
+                  style="border-color: ${isSelected ? 'var(--accent)' : 'var(--border-color)'}; background: ${isSelected ? 'var(--accent-soft)' : 'var(--bg-surface-alt)'};">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg surface-card">${c.icon}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm text-main truncate">${c.subject}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 badge-accent">${c.badge}</span>
+              </div>
+              <p class="text-xs text-dim mt-0.5 truncate">${c.title}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function loadPreset(key, notify = true) {
+      const subjectsOfGrade = GRADE_SUBJECTS[appState.grade] || SUBJECT_ORDER;
+      if (!subjectsOfGrade.includes(key)) return;
+
+      appState.courseKey = key;
+      appState.course = getCourseData(appState.grade, key);
+
+      // Khôi phục tiến độ ôn tập đã lưu của học sinh cho môn & lớp này (nếu có)
+      const progKey = `${appState.grade}_${key}`;
+      const savedBranches = appState.courseProgress[progKey];
+      if (Array.isArray(savedBranches)) {
+        appState.course.branches.forEach(b => {
+          const match = savedBranches.find(sb => sb.id === b.id);
+          if (match) {
+            b.mastery = match.mastery;
+            b.nextReviewDays = match.nextReviewDays;
+          }
+        });
+      }
+
+      appState.selectedBranchId = appState.course.branches[0].id;
+
+      // Đồng bộ hộp chọn nhanh trên Header và danh sách Thư viện môn theo lớp
+      const quickSelect = document.getElementById('quick-subject-select');
+      if (quickSelect) quickSelect.value = key;
+      const docTitleEl = document.getElementById('active-doc-title');
+      if (docTitleEl) docTitleEl.textContent = `${appState.course.subject} — ${appState.course.title}`;
+      const mobileSubjectEl = document.getElementById('mobile-active-subject');
+      if (mobileSubjectEl) mobileSubjectEl.textContent = appState.course.subject;
+      renderSubjectLibrary();
+
+      // Cập nhật chữ hiển thị ở ô ghi chú cho trực quan
+      const textarea = document.getElementById('notes-textarea');
+      if (textarea) {
+        textarea.value = `${appState.course.subject} - ${appState.course.title}:\n\n` +
+          appState.course.branches.map((b, i) => `${i + 1}. ${b.name}: ${b.summary}`).join('\n\n');
+      }
+
+      initQuizQueue();
+      refreshGlobalStats();
+      renderMindmap();
+      renderQuizView();
+      renderScheduleView();
+      savePersistedState();
+
+      if (notify) {
+        showToast(`Đã nạp đề cương: ${appState.course.subject} — ${appState.course.title}`);
+      }
+    }
+
+    function handleFileSelected(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const fileNameEl = document.getElementById('upload-file-name');
+      const previewBox = document.getElementById('upload-preview-box');
+      const placeholder = document.getElementById('upload-placeholder');
+      const previewImg = document.getElementById('upload-preview-img');
+
+      fileNameEl.textContent = file.name;
+
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          previewImg.src = dataUrl;
+          previewImg.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          previewBox.classList.remove('hidden');
+
+          // Tách dữ liệu base64 để gửi Gemini nếu người dùng bấm Phân tích AI
+          const parts = dataUrl.split(',');
+          appState.uploadedImageBase64 = parts[1] || null;
+          appState.uploadedImageMime = file.type;
+        };
+        reader.readAsDataURL(file);
+        showToast('Đã tải ảnh vở ghi lên — Sẵn sàng quét AI!');
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById('notes-textarea').value = e.target.result;
+          appState.uploadedImageBase64 = null;
+          showToast('Đã đọc nội dung tệp đề cương!');
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    function toggleNotesExpand() {
+      const textarea = document.getElementById('notes-textarea');
+      const btn = document.getElementById('btn-expand-notes');
+      if (!textarea || !btn) return;
+      const isExpanded = textarea.dataset.expanded === 'true';
+      if (isExpanded) {
+        textarea.dataset.expanded = 'false';
+        textarea.rows = 10;
+        textarea.style.minHeight = '';
+        btn.textContent = '⤢ Mở rộng thêm';
+      } else {
+        textarea.dataset.expanded = 'true';
+        textarea.rows = 18;
+        textarea.style.minHeight = '460px';
+        btn.textContent = '⤡ Thu gọn lại';
+      }
+    }
+
+    // Gọi Gemini API (hỗ trợ chạy thực tế trên GitHub Pages khi người dùng nhập API Key cá nhân)
+    async function callGeminiStructuredExtraction(textContent, base64Img, mimeType) {
+      const apiKey = (appState.geminiApiKey || "").trim();
+      if (!apiKey) return null; // Không có khóa -> chuyển mượt sang bộ phân tích cục bộ offline
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const parts = [
+        {
+          text: `Bạn là trợ lý học tập AI cho học sinh Việt Nam (đang học Lớp ${appState.grade}). Hãy phân tích nội dung đề cương hoặc ảnh chụp vở ghi sau đây và trả về JSON chính xác bằng tiếng Việt gồm: môn học (subject), tiêu đề ngắn (title), đúng 4 nhánh sơ đồ tư duy (branches), và 4 câu hỏi trắc nghiệm nhiều độ khó 1-3 (questions) gắn với branchId ("b1" đến "b4").\nNội dung người dùng nhập:\n${textContent || "(Xem ảnh đính kèm)"}`
+        }
+      ];
+
+      if (base64Img && mimeType) {
+        parts.push({ inlineData: { mimeType: mimeType, data: base64Img } });
+      }
+
+      const payload = {
+        contents: [{ role: "user", parts }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              subject: { type: "STRING" },
+              title: { type: "STRING" },
+              branches: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    id: { type: "STRING" },
+                    name: { type: "STRING" },
+                    summary: { type: "STRING" },
+                    keyPoints: { type: "ARRAY", items: { type: "STRING" } },
+                    tip: { type: "STRING" }
+                  },
+                  required: ["id", "name", "summary", "keyPoints", "tip"]
+                }
+              },
+              questions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    id: { type: "STRING" },
+                    branchId: { type: "STRING" },
+                    difficulty: { type: "INTEGER" },
+                    question: { type: "STRING" },
+                    options: { type: "ARRAY", items: { type: "STRING" } },
+                    correct: { type: "INTEGER" },
+                    explanation: { type: "STRING" }
+                  },
+                  required: ["id", "branchId", "difficulty", "question", "options", "correct", "explanation"]
+                }
+              }
+            },
+            required: ["subject", "title", "branches", "questions"]
+          }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error('Empty response');
+          return JSON.parse(rawText);
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          } else {
+            return null; // Chuyển sang bộ xử lý cục bộ để demo không bao giờ lỗi
+          }
+        }
+      }
+      return null;
+    }
+
+    // Bộ phân tích văn bản cục bộ thông minh khi chạy không cần API Key
+    function buildLocalCourseFromText(rawText) {
+      const lines = rawText.split(/\n|[.;]/).map(s => s.trim()).filter(s => s.length > 8);
+      if (lines.length < 2) return null;
+
+      const palette = ["#226b4f", "#0f766e", "#b4691e", "#c4622d"];
+      const chunks = [];
+      for (let i = 0; i < 4; i++) {
+        const line = lines[i] || `Nội dung trọng tâm phần ${i + 1}`;
+        const shortName = line.split(/[:\-–]/)[0].trim().slice(0, 34);
+        chunks.push({
+          id: `c${i + 1}`,
+          name: shortName || `Nhánh kiến thức ${i + 1}`,
+          color: palette[i],
+          mastery: [75, 62, 52, 46][i],
+          nextReviewDays: [3, 1, 1, 0][i],
+          summary: line,
+          keyPoints: [
+            line,
+            lines[i + 4] || "Ghi nhớ từ khóa cốt lõi và mối liên hệ nhân quả trong bài học",
+            "Làm lại câu hỏi trắc nghiệm thích ứng sau 24 giờ để củng cố trí nhớ"
+          ],
+          tip: "Thử gấp vở lại và tự nhắc 3 từ khóa quan trọng nhất của nhánh này trong 15 giây!"
+        });
+      }
+
+      const questions = chunks.map((b, idx) => {
+        const others = chunks.filter(o => o.id !== b.id);
+        return {
+          id: `cq${idx + 1}`,
+          branchId: b.id,
+          difficulty: idx < 2 ? 1 : 2,
+          question: `Theo tài liệu Lớp ${appState.grade} bạn vừa nạp, nội dung nào phản ánh đúng nhất trọng tâm của "${b.name}"?`,
+          options: [
+            b.summary.slice(0, 105),
+            others[0] ? others[0].summary.slice(0, 105) : "Nội dung mở rộng không thuộc nhánh kiến thức này",
+            others[1] ? others[1].summary.slice(0, 105) : "Chỉ áp dụng trong trường hợp ngoại lệ đặc biệt",
+            "Phần đọc thêm không cần hệ thống vào sơ đồ tư duy"
+          ],
+          correct: 0,
+          explanation: `Kiến thức trọng tâm trích xuất từ tài liệu của bạn: "${b.summary}".`
+        };
+      });
+
+      return {
+        subject: `Tài liệu Lớp ${appState.grade}`,
+        title: lines[0].slice(0, 44) + (lines[0].length > 44 ? "..." : ""),
+        branches: chunks,
+        questions
+      };
+    }
+
+    async function analyzeWithAI() {
+      const textVal = document.getElementById('notes-textarea').value.trim();
+      const box = document.getElementById('ai-processing-box');
+      const stepText = document.getElementById('ai-step-text');
+      const stepPct = document.getElementById('ai-step-percent');
+      const stepBar = document.getElementById('ai-step-bar');
+      const btn = document.getElementById('btn-analyze');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      box.classList.remove('hidden');
+
+      const updateProgress = (pct, msg) => {
+        stepBar.style.width = `${pct}%`;
+        stepPct.textContent = `${pct}%`;
+        stepText.innerHTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10"/></svg> ${msg}`;
+      };
+
+      updateProgress(25, 'Đang nhận diện văn bản & phân tách ý chính...');
+
+      // Kiểm tra xem nội dung có khác đề cương mẫu không
+      const presetTextPreview = `${appState.course.subject} - ${appState.course.title}:`;
+      const isCustomContent = Boolean(appState.uploadedImageBase64) || (textVal && !textVal.startsWith(presetTextPreview));
+
+      let extracted = null;
+      if (isCustomContent) {
+        updateProgress(55, 'AI đang trích xuất sơ đồ tư duy & bộ câu hỏi thích ứng...');
+        extracted = await callGeminiStructuredExtraction(textVal, appState.uploadedImageBase64, appState.uploadedImageMime);
+
+        if (extracted && Array.isArray(extracted.branches) && extracted.branches.length > 0) {
+          const palette = ["#4f46e5", "#0ea5e9", "#10b981", "#f97316"];
+          extracted.branches = extracted.branches.slice(0, 4).map((b, i) => ({
+            ...b,
+            id: b.id || `b${i + 1}`,
+            color: palette[i % palette.length],
+            mastery: [76, 64, 52, 45][i % 4],
+            nextReviewDays: [3, 1, 1, 0][i % 4]
+          }));
+          appState.course = extracted;
+          appState.selectedBranchId = appState.course.branches[0].id;
+        } else if (textVal) {
+          const localBuilt = buildLocalCourseFromText(textVal);
+          if (localBuilt) {
+            appState.course = localBuilt;
+            appState.selectedBranchId = appState.course.branches[0].id;
+          }
+        }
+      } else {
+        await new Promise(r => setTimeout(r, 450));
+        updateProgress(65, 'Đang tối ưu sơ đồ tư duy & câu hỏi theo năng lực...');
+        await new Promise(r => setTimeout(r, 450));
+      }
+
+      updateProgress(100, 'Hoàn tất! Đang mở Sơ đồ tư duy của bạn...');
+      await new Promise(r => setTimeout(r, 400));
+
+      initQuizQueue();
+      refreshGlobalStats();
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-70');
+      box.classList.add('hidden');
+
+      showToast('✨ AI đã tạo xong Sơ đồ Tư duy & Lộ trình ôn tập!');
+      switchTab('mindmap');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. SƠ ĐỒ TƯ DUY TƯƠNG TÁC (MINDMAP + ĐƯỜNG NỐI SVG + GHI CHÚ TRỌNG TÂM)
+    // -------------------------------------------------------------------------
+    function getMasteryBadgeStyle(mastery) {
+      if (mastery < 55) {
+        return { bg: 'var(--danger-soft)', text: 'var(--danger)', label: 'Cần củng cố' };
+      }
+      if (mastery < 80) {
+        return { bg: 'var(--warning-soft)', text: 'var(--warning)', label: 'Đang nhớ' };
+      }
+      return { bg: 'var(--success-soft)', text: 'var(--success)', label: 'Đã vững' };
+    }
+
+    function renderMindmap() {
+      if (!appState.course) return;
+      const { subject, title, branches } = appState.course;
+
+      document.getElementById('mm-subject').textContent = subject.toUpperCase();
+      document.getElementById('mm-root-title').textContent = title;
+
+      const leftEl = document.getElementById('mindmap-left');
+      const rightEl = document.getElementById('mindmap-right');
+
+      const buildNodeHtml = (branch, idx) => {
+        const isSelected = branch.id === appState.selectedBranchId;
+        const badge = getMasteryBadgeStyle(branch.mastery);
+        return `
+          <button type="button" id="mm-node-${branch.id}" onclick="selectBranch('${branch.id}')"
+                  class="mindmap-node w-full text-left p-3.5 rounded-2xl border-2 cursor-pointer"
+                  style="background: var(--bg-surface); border-color: ${isSelected ? 'var(--accent)' : 'var(--border-color)'}; box-shadow: ${isSelected ? 'var(--glow-shadow)' : 'var(--card-shadow)'};">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                    style="background: ${badge.bg}; color: ${badge.text};">
+                Nhánh ${idx + 1} • ${branch.mastery}%
+              </span>
+              <span class="text-[10px] font-semibold text-dim">
+                ${branch.nextReviewDays === 0 ? 'Ôn ngay' : `+${branch.nextReviewDays} ngày`}
+              </span>
+            </div>
+            <div class="font-display font-bold text-sm text-main leading-snug">${branch.name}</div>
+            <div class="mt-2 w-full h-1.5 rounded-full overflow-hidden" style="background: var(--border-color);">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${branch.mastery}%; background: ${badge.text};"></div>
+            </div>
+          </button>
+        `;
+      };
+
+      leftEl.innerHTML = branches.slice(0, 2).map((b, i) => buildNodeHtml(b, i)).join('');
+      rightEl.innerHTML = branches.slice(2, 4).map((b, i) => buildNodeHtml(b, i + 2)).join('');
+
+      renderBranchDetail();
+      requestAnimationFrame(drawMindmapLines);
+    }
+
+    function selectBranch(branchId) {
+      appState.selectedBranchId = branchId;
+      renderMindmap();
+    }
+
+    function renderBranchDetail() {
+      const panel = document.getElementById('branch-detail-panel');
+      if (!panel || !appState.course) return;
+      const branch = appState.course.branches.find(b => b.id === appState.selectedBranchId) || appState.course.branches[0];
+      if (!branch) return;
+
+      const badge = getMasteryBadgeStyle(branch.mastery);
+      panel.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold" style="background: ${badge.bg}; color: ${badge.text};">
+              ${badge.label} • ${branch.mastery}%
+            </span>
+            <span class="text-xs font-semibold text-dim">
+              Lịch ôn: ${branch.nextReviewDays === 0 ? 'Hôm nay' : `Sau ${branch.nextReviewDays} ngày`}
+            </span>
+          </div>
+          <h3 class="font-display font-extrabold text-lg text-main leading-snug">${branch.name}</h3>
+          <p class="text-xs sm:text-sm text-sub leading-relaxed">${branch.summary}</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-dim">Ý trọng tâm cần nhớ</div>
+          <ul class="space-y-2">
+            ${branch.keyPoints.map(pt => `
+              <li class="flex items-start gap-2 text-xs sm:text-sm text-main leading-relaxed p-2.5 rounded-xl surface-alt">
+                <span class="font-bold shrink-0" style="color: var(--accent);">✓</span>
+                <span>${pt}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+
+        <div class="rounded-2xl p-3.5 space-y-1" style="background: var(--accent-soft);">
+          <div class="text-xs font-bold" style="color: var(--accent-text);">💡 Mẹo ghi nhớ nhanh từ AI:</div>
+          <p class="text-xs leading-relaxed" style="color: var(--accent-text);">${branch.tip}</p>
+        </div>
+      `;
+    }
+
+    function drawMindmapLines() {
+      const svg = document.getElementById('mindmap-lines');
+      const stage = document.getElementById('mindmap-stage');
+      const rootEl = document.getElementById('mindmap-root');
+      const mindmapView = document.getElementById('view-mindmap');
+
+      if (!svg || !stage || !rootEl || !appState.course || mindmapView.classList.contains('hidden')) return;
+
+      // Ẩn dây nối trên màn hình quá hẹp (xếp dọc gọn gàng)
+      if (stage.clientWidth < 520) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const stageRect = stage.getBoundingClientRect();
+      const rootRect = rootEl.getBoundingClientRect();
+      const rootCenterY = rootRect.top - stageRect.top + rootRect.height / 2;
+
+      const paths = appState.course.branches.map((branch, idx) => {
+        const nodeEl = document.getElementById(`mm-node-${branch.id}`);
+        if (!nodeEl) return '';
+        const nodeRect = nodeEl.getBoundingClientRect();
+        const isLeft = idx < 2;
+
+        const startX = isLeft ? (rootRect.left - stageRect.left) : (rootRect.right - stageRect.left);
+        const startY = rootCenterY;
+        const endX = isLeft ? (nodeRect.right - stageRect.left) : (nodeRect.left - stageRect.left);
+        const endY = nodeRect.top - stageRect.top + nodeRect.height / 2;
+        const ctrlX = (startX + endX) / 2;
+
+        const isSelected = branch.id === appState.selectedBranchId;
+        const strokeColor = isSelected ? 'var(--accent)' : 'var(--border-strong)';
+        const strokeWidth = isSelected ? '3' : '2';
+
+        return `<path d="M ${startX} ${startY} C ${ctrlX} ${startY}, ${ctrlX} ${endY}, ${endX} ${endY}"
+                      fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}"
+                      stroke-dasharray="${isSelected ? 'none' : '5 4'}" stroke-linecap="round" />`;
+      }).join('');
+
+      svg.innerHTML = paths;
+    }
+
+    function startQuizForSelectedBranch() {
+      initQuizQueue(appState.selectedBranchId);
+      const branch = appState.course.branches.find(b => b.id === appState.selectedBranchId);
+      showToast(`🎯 Đã tạo bộ câu hỏi ưu tiên nhánh: ${branch ? branch.name : 'đang chọn'}`);
+      switchTab('quiz');
+    }
+
+    function copySummaryText() {
+      if (!appState.course) return;
+      const branch = appState.course.branches.find(b => b.id === appState.selectedBranchId) || appState.course.branches[0];
+      if (!branch) return;
+
+      const textToCopy = `[${appState.course.subject}] ${branch.name}\n- Tóm tắt: ${branch.summary}\n` +
+        branch.keyPoints.map(p => `• ${p}`).join('\n') + `\n💡 Mẹo nhớ: ${branch.tip}`;
+
+      // Sử dụng document.execCommand('copy') để tương thích ổn định trong iFrame & GitHub Pages
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = textToCopy;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.opacity = '0';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Đã sao chép ghi chú tóm tắt vào bộ nhớ tạm!');
+      } catch (e) {
+        showToast('Không thể sao chép tự động — Bạn có thể bôi đen trực tiếp.');
+      }
+      document.body.removeChild(tempTextarea);
+    }
+
+    function printMindmap() {
+      showToast('🖨️ Đang mở hộp thoại In / Lưu PDF sơ đồ tư duy...');
+      setTimeout(() => window.print(), 250);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. TRẮC NGHIỆM THÍCH ỨNG (ADAPTIVE QUIZ — TĂNG ĐỘ KHÓ Ở PHẦN HAY SAI)
+    // -------------------------------------------------------------------------
+    function initQuizQueue(filterBranchId = null) {
+      if (!appState.course) return;
+      const allQuestions = JSON.parse(JSON.stringify(appState.course.questions || []));
+
+      // Sắp xếp ưu tiên nhánh đang chọn hoặc các nhánh có độ vững thấp hơn trước
+      const masteryMap = {};
+      appState.course.branches.forEach(b => { masteryMap[b.id] = b.mastery; });
+
+      allQuestions.sort((a, b) => {
+        if (filterBranchId) {
+          const aMatch = a.branchId === filterBranchId ? 0 : 1;
+          const bMatch = b.branchId === filterBranchId ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+        }
+        return (masteryMap[a.branchId] || 50) - (masteryMap[b.branchId] || 50);
+      });
+
+      appState.quiz = {
+        queue: allQuestions,
+        currentIndex: 0,
+        answered: false,
+        combo: 0,
+        filterBranchId
+      };
+
+      const logList = document.getElementById('adaptive-log-list');
+      if (logList) {
+        logList.innerHTML = `
+          <div class="p-2.5 rounded-xl surface-alt text-sub">
+            AI đã sắp xếp ${allQuestions.length} câu hỏi ưu tiên các nhánh kiến thức cần củng cố nhất của môn <strong>${appState.course.subject}</strong>.
+          </div>
+        `;
+      }
+    }
+
+    function resetQuizSession() {
+      initQuizQueue(null);
+      renderQuizView();
+      showToast('↻ Đã tạo lại bộ câu hỏi thích ứng mới!');
+    }
+
+    function renderQuizView() {
+      if (!appState.course) return;
+      renderBranchMasteryPanel();
+
+      const { queue, currentIndex, combo } = appState.quiz;
+      const container = document.getElementById('quiz-question-container');
+      const expBox = document.getElementById('quiz-explanation-box');
+      const nextBtn = document.getElementById('btn-next-question');
+      const alertBox = document.getElementById('quiz-adaptive-alert');
+
+      document.getElementById('quiz-combo').textContent = combo;
+
+      // Khi đã hoàn thành hết hàng đợi câu hỏi
+      if (currentIndex >= queue.length) {
+        document.getElementById('quiz-progress-pill').textContent = `Hoàn thành ${queue.length}/${queue.length}`;
+        document.getElementById('quiz-branch-tag').textContent = appState.course.subject;
+        document.getElementById('quiz-difficulty-badge').textContent = 'Tổng kết AI';
+        alertBox.classList.add('hidden');
+        expBox.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+
+        const weakest = [...appState.course.branches].sort((a, b) => a.mastery - b.mastery)[0];
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="w-16 h-16 rounded-3xl mx-auto flex items-center justify-center text-3xl badge-accent">🎉</div>
+            <h3 class="font-display font-extrabold text-xl text-main">Xuất sắc! Bạn đã hoàn thành phiên luyện tập</h3>
+            <p class="text-sm text-sub max-w-md mx-auto">
+              AI đã cập nhật lại độ vững bài trên sơ đồ tư duy và lịch ôn ngắt quãng. Nhánh nên ôn ưu tiên tiếp theo: <strong class="text-main">${weakest ? weakest.name : ''}</strong> (${weakest ? weakest.mastery : 0}%).
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="resetQuizSession()" class="btn-primary px-5 py-3 rounded-2xl text-sm font-bold cursor-pointer">
+                ↻ Luyện vòng thích ứng mới
+              </button>
+              <button onclick="switchTab('schedule')" class="px-5 py-3 rounded-2xl text-sm font-semibold surface-alt text-main cursor-pointer">
+                Xem lịch ôn ngắt quãng →
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = queue[currentIndex];
+      const branch = appState.course.branches.find(b => b.id === q.branchId) || appState.course.branches[0];
+
+      document.getElementById('quiz-progress-pill').textContent = `Câu ${currentIndex + 1} / ${queue.length}`;
+      document.getElementById('quiz-branch-tag').textContent = branch ? branch.name : 'Tổng hợp';
+
+      // Hiển thị nhãn độ khó AI
+      const diffBadge = document.getElementById('quiz-difficulty-badge');
+      const diffStyles = {
+        1: { label: 'Nhận biết (Cấp 1)', bg: 'var(--success-soft)', color: 'var(--success)' },
+        2: { label: 'Thông hiểu (Cấp 2)', bg: 'var(--warning-soft)', color: 'var(--warning)' },
+        3: { label: 'Vận dụng cao (Cấp 3)', bg: 'var(--danger-soft)', color: 'var(--danger)' }
+      };
+      const ds = diffStyles[q.difficulty] || diffStyles[2];
+      diffBadge.textContent = ds.label;
+      diffBadge.style.background = ds.bg;
+      diffBadge.style.color = ds.color;
+
+      // Hiển thị thông báo nếu đây là câu AI tự đẩy lên do lỗi sai trước đó
+      if (q.isAdaptiveBoost) {
+        alertBox.classList.remove('hidden');
+        document.getElementById('quiz-adaptive-alert-text').textContent =
+          `AI vừa chèn câu củng cố cấp ${q.difficulty} cho nhánh "${branch ? branch.name : ''}" vì bạn mới chọn sai ở phần này!`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      // Render câu hỏi & 4 phương án trả lời
+      const letters = ['A', 'B', 'C', 'D'];
+      container.innerHTML = `
+        <h3 id="quiz-question-text" class="font-display font-bold text-base sm:text-lg text-main leading-relaxed">
+          ${q.question}
+        </h3>
+        <div id="quiz-options-list" class="space-y-2.5">
+          ${q.options.map((opt, idx) => `
+            <button type="button" onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}"
+                    class="w-full text-left p-3.5 sm:p-4 rounded-2xl border transition flex items-start gap-3 cursor-pointer surface-alt hover:opacity-95"
+                    style="border-color: var(--border-color);">
+              <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 surface-card text-main">${letters[idx]}</span>
+              <span class="text-sm text-main font-medium leading-snug pt-0.5">${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      expBox.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (appState.quiz.answered) return;
+      appState.quiz.answered = true;
+
+      const q = appState.quiz.queue[appState.quiz.currentIndex];
+      const branch = appState.course.branches.find(b => b.id === q.branchId) || appState.course.branches[0];
+      const isCorrect = selectedIdx === q.correct;
+
+      // Tô màu đáp án đúng / sai
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+        if (idx === q.correct) {
+          btn.style.background = 'var(--success-soft)';
+          btn.style.borderColor = 'var(--success)';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.style.background = 'var(--danger-soft)';
+          btn.style.borderColor = 'var(--danger)';
+        }
+      });
+
+      const headingEl = document.getElementById('quiz-result-heading');
+      const expTextEl = document.getElementById('quiz-explanation-text');
+      const adaptNoteEl = document.getElementById('quiz-adaptation-note');
+
+      expTextEl.textContent = q.explanation;
+
+      if (isCorrect) {
+        appState.quiz.combo += 1;
+        appState.xp += 15;
+        if (branch) {
+          branch.mastery = Math.min(100, branch.mastery + 8);
+          if (branch.mastery >= 80 && branch.nextReviewDays === 0) {
+            branch.nextReviewDays = 3;
+          }
+        }
+        headingEl.innerHTML = `<span style="color: var(--success);">✓ Chính xác! (+15 XP)</span>`;
+        adaptNoteEl.style.color = 'var(--success)';
+        adaptNoteEl.textContent = `AI tăng độ vững nhánh "${branch ? branch.name : ''}" lên ${branch ? branch.mastery : 80}%.`;
+        appendAdaptiveLog(`Trả lời đúng nhánh "${branch ? branch.name : ''}" → Độ vững tăng lên ${branch ? branch.mastery : 80}%.`, 'success');
+      } else {
+        appState.quiz.combo = 0;
+        if (branch) {
+          branch.mastery = Math.max(20, branch.mastery - 12);
+          branch.nextReviewDays = 0; // Đưa ngay lên đầu lịch ôn hôm nay!
+        }
+
+        headingEl.innerHTML = `<span style="color: var(--danger);">✕ Chưa chính xác — Cùng xem lại kiến thức trọng tâm!</span>`;
+        adaptNoteEl.style.color = 'var(--danger)';
+
+        // Tự động tạo câu củng cố nâng độ khó ngay sau câu hiện tại (nếu câu này chưa phải câu boost)
+        if (!q.isAdaptiveBoost && branch) {
+          const boostQuestion = {
+            id: `boost-${Date.now()}`,
+            branchId: branch.id,
+            difficulty: Math.min(3, q.difficulty + 1),
+            isAdaptiveBoost: true,
+            question: `[AI Củng cố • Cấp ${Math.min(3, q.difficulty + 1)}] Về phần "${branch.name}", nhận định trọng tâm nào sau đây là CHÍNH XÁC nhất?`,
+            options: [
+              branch.keyPoints[0] || branch.summary,
+              "Nội dung này không có mối liên hệ với kiến thức cốt lõi của bài học",
+              "Chỉ cần học thuộc số liệu mà không cần hiểu bản chất cơ chế",
+              "Kiến thức này đã bị lược bỏ hoàn toàn khỏi chương trình ôn thi"
+            ],
+            correct: 0,
+            explanation: `Ghi nhớ cốt lõi: ${branch.summary} — Mẹo AI: ${branch.tip}`
+          };
+          appState.quiz.queue.splice(appState.quiz.currentIndex + 1, 0, boostQuestion);
+          adaptNoteEl.textContent = `⚡ AI đã tăng độ khó lên Cấp ${boostQuestion.difficulty} ở câu tiếp theo và đẩy "${branch.name}" lên lịch ôn HÔM NAY!`;
+          appendAdaptiveLog(`Phát hiện lỗi sai ở "${branch.name}" → Chèn câu củng cố Cấp ${boostQuestion.difficulty} & đặt lịch ôn Hôm nay.`, 'danger');
+        } else {
+          adaptNoteEl.textContent = `⚡ AI đã ghi nhận điểm yếu nhánh "${branch ? branch.name : ''}" và đặt ưu tiên ôn lại tối nay.`;
+          appendAdaptiveLog(`Cần ôn kỹ lại nhánh "${branch ? branch.name : ''}" theo lịch ngắt quãng hôm nay.`, 'danger');
+        }
+      }
+
+      document.getElementById('quiz-combo').textContent = appState.quiz.combo;
+      document.getElementById('quiz-explanation-box').classList.remove('hidden');
+      document.getElementById('btn-next-question').classList.remove('hidden');
+
+      refreshGlobalStats();
+      renderBranchMasteryPanel();
+      savePersistedState();
+    }
+
+    function nextQuizQuestion() {
+      appState.quiz.currentIndex += 1;
+      appState.quiz.answered = false;
+      renderQuizView();
+    }
+
+    function renderBranchMasteryPanel() {
+      const listEl = document.getElementById('quiz-branch-mastery-list');
+      if (!listEl || !appState.course) return;
+
+      listEl.innerHTML = appState.course.branches.map(b => {
+        const badge = getMasteryBadgeStyle(b.mastery);
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="font-semibold text-main truncate">${b.name}</span>
+              <span class="font-bold shrink-0" style="color: ${badge.text};">${b.mastery}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--border-color);">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${b.mastery}%; background: ${badge.text};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function appendAdaptiveLog(text, tone = 'info') {
+      const logList = document.getElementById('adaptive-log-list');
+      if (!logList) return;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const bg = tone === 'danger' ? 'var(--danger-soft)' : (tone === 'success' ? 'var(--success-soft)' : 'var(--bg-surface-alt)');
+      const color = tone === 'danger' ? 'var(--danger)' : (tone === 'success' ? 'var(--success)' : 'var(--text-secondary)');
+
+      const item = document.createElement('div');
+      item.className = 'p-2.5 rounded-xl font-medium leading-snug animate-view';
+      item.style.background = bg;
+      item.style.color = color;
+      item.innerHTML = `<span class="opacity-70 mr-1">[${timeStr}]</span> ${text}`;
+      logList.prepend(item);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. LỊCH ÔN TẬP NGẮT QUÃNG (SPACED REPETITION — SM-2 / EBBINGHAUS)
+    // -------------------------------------------------------------------------
+    function renderScheduleView() {
+      if (!appState.course) return;
+      const listEl = document.getElementById('sr-task-list');
+      if (!listEl) return;
+
+      const sorted = [...appState.course.branches].sort((a, b) => a.nextReviewDays - b.nextReviewDays || a.mastery - b.mastery);
+
+      listEl.innerHTML = sorted.map(branch => {
+        const badge = getMasteryBadgeStyle(branch.mastery);
+        const dueLabel = branch.nextReviewDays === 0
+          ? 'Cần ôn ngay hôm nay'
+          : (branch.nextReviewDays === 1 ? 'Nhắc ôn ngày mai' : `Ôn lại sau ${branch.nextReviewDays} ngày`);
+        const dueBg = branch.nextReviewDays === 0 ? 'var(--danger-soft)' : 'var(--accent-soft)';
+        const dueColor = branch.nextReviewDays === 0 ? 'var(--danger)' : 'var(--accent-text)';
+
+        return `
+          <div class="p-4 rounded-2xl surface-alt space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-display font-bold text-sm text-main">${branch.name}</div>
+                <div class="text-xs text-dim mt-0.5">Độ vững hiện tại: <strong style="color: ${badge.text};">${branch.mastery}%</strong></div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold" style="background: ${dueBg}; color: ${dueColor};">
+                ${dueLabel}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="rateSpacedRepetition('${branch.id}', 'hard')"
+                      class="py-2 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer hover:opacity-90"
+                      style="background: var(--danger-soft); color: var(--danger); border-color: transparent;">
+                😵 Khó (+1 ngày)
+              </button>
+              <button type="button" onclick="rateSpacedRepetition('${branch.id}', 'good')"
+                      class="py-2 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer hover:opacity-90"
+                      style="background: var(--warning-soft); color: var(--warning); border-color: transparent;">
+                🙂 Nhớ vừa (+3 ngày)
+              </button>
+              <button type="button" onclick="rateSpacedRepetition('${branch.id}', 'easy')"
+                      class="py-2 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer hover:opacity-90"
+                      style="background: var(--success-soft); color: var(--success); border-color: transparent;">
+                🚀 Rất vững (+7 ngày)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Cập nhật lời khuyên AI cá nhân hóa theo nhánh yếu nhất
+      const weakest = [...appState.course.branches].sort((a, b) => a.mastery - b.mastery)[0];
+      const adviceEl = document.getElementById('sr-ai-advice');
+      if (adviceEl && weakest) {
+        adviceEl.innerHTML = `Phần <strong>${weakest.name}</strong> (${weakest.mastery}%) đang có độ nhớ thấp nhất ở môn ${appState.course.subject}. Hãy ôn nhanh 5 phút vào tối nay trước khi ngủ để não bộ chuyển sang trí nhớ dài hạn!`;
+      }
+
+      renderWeeklyStrip();
+    }
+
+    function rateSpacedRepetition(branchId, level) {
+      const branch = appState.course.branches.find(b => b.id === branchId);
+      if (!branch) return;
+
+      if (level === 'hard') {
+        branch.nextReviewDays = 1;
+        branch.mastery = Math.max(25, branch.mastery - 4);
+        showToast(`Đã lên lịch ôn lại "${branch.name}" vào ngày mai (+1 ngày).`);
+      } else if (level === 'good') {
+        branch.nextReviewDays = 3;
+        branch.mastery = Math.min(100, branch.mastery + 6);
+        appState.xp += 10;
+        showToast(`Tuyệt vời! AI dời lịch "${branch.name}" sang chu kỳ +3 ngày (+10 XP).`);
+      } else {
+        branch.nextReviewDays = 7;
+        branch.mastery = Math.min(100, branch.mastery + 10);
+        appState.xp += 15;
+        showToast(`Xuất sắc! "${branch.name}" đã vững, hẹn ôn sau +7 ngày (+15 XP).`);
+      }
+
+      refreshGlobalStats();
+      renderScheduleView();
+      savePersistedState();
+    }
+
+    function renderWeeklyStrip() {
+      const strip = document.getElementById('weekly-strip');
+      if (!strip || !appState.course) return;
+
+      const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+      const today = new Date();
+      let html = '';
+
+      for (let offset = 0; offset < 7; offset++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + offset);
+        const dueCount = appState.course.branches.filter(b => b.nextReviewDays === offset).length;
+        const isToday = offset === 0;
+
+        html += `
+          <div class="p-2 rounded-2xl border transition"
+               style="background: ${isToday ? 'var(--accent-soft)' : 'var(--bg-surface-alt)'}; border-color: ${isToday ? 'var(--accent)' : 'var(--border-color)'};">
+            <div class="text-[10px] font-bold ${isToday ? '' : 'text-dim'}" style="${isToday ? 'color: var(--accent-text);' : ''}">
+              ${isToday ? 'Hôm nay' : dayNames[d.getDay()]}
+            </div>
+            <div class="font-display font-extrabold text-sm text-main mt-0.5">${d.getDate()}/${d.getMonth() + 1}</div>
+            <div class="mt-1.5 inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold"
+                 style="background: ${dueCount > 0 ? 'var(--accent)' : 'transparent'}; color: ${dueCount > 0 ? '#ffffff' : 'var(--text-muted)'};">
+              ${dueCount > 0 ? `${dueCount} mục` : 'Nghỉ'}
+            </div>
+          </div>
+        `;
+      }
+      strip.innerHTML = html;
+    }
+
+    function updateExamCountdown() {
+      const input = document.getElementById('exam-date-input');
+      const badge = document.getElementById('exam-days-left');
+      if (!input || !badge || !input.value) return;
+
+      appState.examDate = input.value;
+      savePersistedState();
+
+      const target = new Date(input.value + 'T00:00:00');
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+
+      if (diffDays > 0) {
+        badge.textContent = `Còn ${diffDays} ngày`;
+      } else if (diffDays === 0) {
+        badge.textContent = 'Thi hôm nay!';
+      } else {
+        badge.textContent = 'Đã qua ngày thi';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. ĐỒNG HỒ TẬP TRUNG POMODORO (25P HỌC / 5P NGHỈ MẮT), CÀI ĐẶT & THÔNG BÁO
+    // -------------------------------------------------------------------------
+    function setPomodoroMode(mode, notify = true) {
+      clearInterval(appState.pomodoro.intervalId);
+      appState.pomodoro.running = false;
+      appState.pomodoro.mode = mode === 'rest' ? 'rest' : 'focus';
+      appState.pomodoro.secondsLeft = appState.pomodoro.mode === 'rest' ? 5 * 60 : 25 * 60;
+
+      const titleEl = document.getElementById('pomo-mode-title');
+      if (titleEl) {
+        titleEl.textContent = appState.pomodoro.mode === 'rest' ? '👀 Nghỉ mắt 5p' : '🌿 Tập trung 25p';
+      }
+
+      const focusBtn = document.getElementById('pomo-mode-focus');
+      const restBtn = document.getElementById('pomo-mode-rest');
+      if (focusBtn && restBtn) {
+        const isFocus = appState.pomodoro.mode === 'focus';
+        focusBtn.style.background = isFocus ? 'var(--accent-soft)' : 'var(--bg-surface)';
+        focusBtn.style.color = isFocus ? 'var(--accent-text)' : 'var(--text-secondary)';
+        focusBtn.style.borderColor = isFocus ? 'var(--accent)' : 'var(--border-color)';
+
+        restBtn.style.background = !isFocus ? 'var(--accent-soft)' : 'var(--bg-surface)';
+        restBtn.style.color = !isFocus ? 'var(--accent-text)' : 'var(--text-secondary)';
+        restBtn.style.borderColor = !isFocus ? 'var(--accent)' : 'var(--border-color)';
+      }
+
+      updatePomodoroDisplay();
+      if (notify) {
+        showToast(appState.pomodoro.mode === 'rest'
+          ? '👀 Đã chuyển sang bộ đếm Nghỉ mắt 5 phút — Hãy nhìn ra xa thư giãn mắt!'
+          : '🌿 Đã chuyển sang phiên Tập trung 25 phút.');
+      }
+    }
+
+    function updatePomodoroDisplay() {
+      const display = document.getElementById('pomo-timer-display');
+      const btn = document.getElementById('pomo-toggle-btn');
+      const status = document.getElementById('pomo-status-dot');
+      if (!display || !btn || !status) return;
+
+      const mins = Math.floor(appState.pomodoro.secondsLeft / 60);
+      const secs = appState.pomodoro.secondsLeft % 60;
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      btn.textContent = appState.pomodoro.running ? 'Tạm dừng' : 'Bắt đầu';
+      status.textContent = appState.pomodoro.running
+        ? (appState.pomodoro.mode === 'rest' ? 'Đang nghỉ mắt' : 'Đang tập trung')
+        : 'Sẵn sàng';
+    }
+
+    function togglePomodoro() {
+      if (appState.pomodoro.running) {
+        clearInterval(appState.pomodoro.intervalId);
+        appState.pomodoro.running = false;
+        showToast('Đã tạm dừng đồng hồ Pomodoro.');
+      } else {
+        appState.pomodoro.running = true;
+        showToast(appState.pomodoro.mode === 'rest'
+          ? '👀 Bắt đầu 5 phút nghỉ mắt — Đứng dậy vươn vai và uống nước nhé!'
+          : '🌿 Bắt đầu phiên tập trung 25 phút — Học hiệu quả nhé!');
+        appState.pomodoro.intervalId = setInterval(() => {
+          if (appState.pomodoro.secondsLeft > 0) {
+            appState.pomodoro.secondsLeft -= 1;
+            updatePomodoroDisplay();
+          } else {
+            clearInterval(appState.pomodoro.intervalId);
+            appState.pomodoro.running = false;
+            if (appState.pomodoro.mode === 'focus') {
+              appState.xp += 30;
+              refreshGlobalStats();
+              savePersistedState();
+              showToast('🎉 Hoàn thành 25 phút tập trung (+30 XP)! Chuyển sang 5 phút nghỉ mắt nhé.');
+              setPomodoroMode('rest', false);
+            } else {
+              showToast('✨ Hết giờ nghỉ mắt 5 phút — Quay lại phiên học mới đầy năng lượng!');
+              setPomodoroMode('focus', false);
+            }
+          }
+        }, 1000);
+      }
+      updatePomodoroDisplay();
+    }
+
+    function resetPomodoro() {
+      setPomodoroMode(appState.pomodoro.mode, false);
+      showToast('Đã đặt lại đồng hồ.');
+    }
+
+    function refreshGlobalStats() {
+      if (!appState.course) return;
+      const branches = appState.course.branches;
+      const avg = Math.round(branches.reduce((acc, b) => acc + b.mastery, 0) / branches.length);
+      const dueCount = branches.filter(b => b.nextReviewDays <= 1).length;
+      const weakCount = branches.filter(b => b.mastery < 55).length;
+
+      document.getElementById('overall-mastery-label').textContent = `${avg}%`;
+      document.getElementById('overall-mastery-bar').style.width = `${avg}%`;
+      document.getElementById('xp-count').textContent = `${appState.xp} XP`;
+      document.getElementById('streak-count').textContent = `${appState.streak} ngày`;
+
+      document.getElementById('stat-topics').textContent = `${branches.length} nhánh`;
+      document.getElementById('stat-due').textContent = `${dueCount} mục`;
+      document.getElementById('stat-weak').textContent = `${weakCount} phần`;
+      document.getElementById('sidebar-due-count').textContent = dueCount;
+
+      const weakBadge = document.getElementById('sidebar-weak-badge');
+      if (weakCount > 0) {
+        weakBadge.classList.remove('hidden');
+        weakBadge.textContent = `${weakCount} yếu`;
+      } else {
+        weakBadge.classList.add('hidden');
+      }
+    }
+
+    function openSettingsModal() {
+      const nameInput = document.getElementById('settings-student-name');
+      const keyInput = document.getElementById('settings-api-key');
+      if (nameInput) nameInput.value = appState.studentName;
+      if (keyInput) keyInput.value = appState.geminiApiKey;
+      toggleResetConfirm(false);
+      applyStudentProfileUI();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveSettings() {
+      const nameInput = document.getElementById('settings-student-name');
+      const keyInput = document.getElementById('settings-api-key');
+      if (nameInput && nameInput.value.trim()) {
+        appState.studentName = nameInput.value.trim();
+      }
+      if (keyInput) {
+        appState.geminiApiKey = keyInput.value.trim();
+      }
+      savePersistedState();
+      applyStudentProfileUI();
+      closeSettingsModal();
+      showToast(appState.geminiApiKey
+        ? '✅ Đã lưu cài đặt & kích hoạt Gemini AI cho ảnh vở ghi!'
+        : '✅ Đã lưu thông tin học sinh trên trình duyệt!');
+    }
+
+    function clearApiKey() {
+      appState.geminiApiKey = '';
+      const keyInput = document.getElementById('settings-api-key');
+      if (keyInput) keyInput.value = '';
+      savePersistedState();
+      applyStudentProfileUI();
+      showToast('Đã xóa Gemini API Key — Chuyển về chế độ AI Offline.');
+    }
+
+    function toggleResetConfirm(show) {
+      const step1 = document.getElementById('btn-reset-step1');
+      const confirmBox = document.getElementById('reset-confirm-box');
+      if (!step1 || !confirmBox) return;
+      step1.classList.toggle('hidden', show);
+      confirmBox.classList.toggle('hidden', !show);
+    }
+
+    function confirmResetProgress() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      appState.xp = 420;
+      appState.streak = 7;
+      appState.courseProgress = {};
+      appState.examDate = '2026-12-20';
+      const examInput = document.getElementById('exam-date-input');
+      if (examInput) examInput.value = appState.examDate;
+      toggleResetConfirm(false);
+      closeSettingsModal();
+      loadPreset(appState.courseKey, false);
+      updateExamCountdown();
+      showToast('↺ Đã đặt lại toàn bộ tiến độ ôn tập về mặc định.');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto px-4 py-3 rounded-2xl text-xs font-bold shadow-xl border flex items-center gap-2 animate-view';
+      toast.style.background = 'var(--bg-surface)';
+      toast.style.borderColor = 'var(--accent)';
+      toast.style.color = 'var(--text-primary)';
+      toast.innerHTML = `<span style="color: var(--accent);">●</span> <span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
